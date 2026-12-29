@@ -50,7 +50,7 @@ class StatementBuffer {
         if (parts.isEmpty()) {
             return Statement.EMPTY
         }
-        return Statement(parts)
+        return Statement(parts.toList())
     }
 
     override fun toString(): String {

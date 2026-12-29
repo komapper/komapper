@@ -51,6 +51,19 @@ internal class StatementBufferTest {
     }
 
     @Test
+    fun toStatementKeepsItsOwnPartsWhenTheBufferIsReused() {
+        val first = Value(1, typeOf<Int>())
+        val buffer = StatementBuffer().append("select ").bind(first)
+        val statement = buffer.toStatement()
+
+        buffer.append(", ").bind(Value(2, typeOf<Int>()))
+
+        assertEquals("select ?", statement.toSql())
+        assertEquals(listOf(first), statement.args)
+        assertEquals("select ?, ?", buffer.toStatement().toSql())
+    }
+
+    @Test
     fun cutBack() {
         val buffer = StatementBuffer()
         buffer.append("abc")
