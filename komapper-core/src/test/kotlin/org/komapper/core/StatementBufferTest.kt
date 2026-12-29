@@ -81,6 +81,7 @@ internal class StatementBufferTest {
         assertFailsWith<IllegalStateException> {
             buffer.cutBack(4)
         }
+        assertEquals("abcdef", buffer.toString())
     }
 
     @Test
@@ -91,5 +92,7 @@ internal class StatementBufferTest {
         assertFailsWith<IllegalStateException> {
             buffer.cutBack(1)
         }
+        assertEquals("abc?", buffer.toString())
+        assertEquals(listOf(Value(1, typeOf<Int>())), buffer.toStatement().args)
     }
 }
