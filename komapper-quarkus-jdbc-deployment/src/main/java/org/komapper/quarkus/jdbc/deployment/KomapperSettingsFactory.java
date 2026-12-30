@@ -6,6 +6,7 @@ import io.quarkus.agroal.spi.JdbcDataSourceBuildItem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalInt;
 import org.jboss.logging.Logger;
 import org.komapper.quarkus.jdbc.DataSourceDefinition;
 import org.komapper.quarkus.jdbc.KomapperSettings;
@@ -50,11 +51,15 @@ public class KomapperSettingsFactory {
     definition.name = dataSource.getName();
     definition.isDefault = dataSource.isDefault();
     definition.driver = convertToDriverName(dataSource.getDbKind());
-    definition.batchSize = dataSourceConfig.batchSize();
-    definition.fetchSize = dataSourceConfig.fetchSize();
-    definition.maxRows = dataSourceConfig.maxRows();
-    definition.queryTimeout = dataSourceConfig.queryTimeout();
+    definition.batchSize = toInteger(dataSourceConfig.batchSize());
+    definition.fetchSize = toInteger(dataSourceConfig.fetchSize());
+    definition.maxRows = toInteger(dataSourceConfig.maxRows());
+    definition.queryTimeout = toInteger(dataSourceConfig.queryTimeout());
     return definition;
+  }
+
+  private Integer toInteger(OptionalInt value) {
+    return value.isPresent() ? value.getAsInt() : null;
   }
 
   private String convertToDriverName(String dbKind) {

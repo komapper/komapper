@@ -18,9 +18,16 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.jboss.jandex.DotName;
+import org.komapper.core.ClockProvider;
+import org.komapper.core.ExecutionOptions;
+import org.komapper.core.Logger;
+import org.komapper.core.LoggerFacade;
+import org.komapper.core.StatementInspector;
+import org.komapper.core.StatisticManager;
 import org.komapper.jdbc.JdbcDatabase;
 import org.komapper.jdbc.JdbcDatabaseConfig;
 import org.komapper.quarkus.jdbc.DataSourceDefinition;
+import org.komapper.quarkus.jdbc.DataSourceResolver;
 import org.komapper.quarkus.jdbc.DefaultDataSourceResolver;
 import org.komapper.quarkus.jdbc.KomapperProducer;
 import org.komapper.quarkus.jdbc.KomapperRecorder;
@@ -40,7 +47,17 @@ public class KomapperProcessor {
 
   @BuildStep
   UnremovableBeanBuildItem unremovable() {
-    return UnremovableBeanBuildItem.beanTypes(TransactionManager.class);
+    // KomapperRecorder looks up these beans programmatically.
+    // Without this, Quarkus removes user-defined ones as unused, and the default beans are used.
+    return UnremovableBeanBuildItem.beanTypes(
+        TransactionManager.class,
+        DataSourceResolver.class,
+        ExecutionOptions.class,
+        ClockProvider.class,
+        Logger.class,
+        LoggerFacade.class,
+        StatementInspector.class,
+        StatisticManager.class);
   }
 
   @BuildStep
