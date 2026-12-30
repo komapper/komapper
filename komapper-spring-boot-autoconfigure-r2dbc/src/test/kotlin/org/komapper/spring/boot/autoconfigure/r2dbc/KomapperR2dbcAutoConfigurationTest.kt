@@ -189,7 +189,7 @@ class KomapperR2dbcAutoConfigurationTest {
                     .hasNotFailed()
                     .hasSingleBean(R2dbcDatabase::class.java)
                     .getBean(R2dbcDatabase::class.java)
-                    .extracting { it.config.dialect }
+                    .extracting { it!!.config.dialect }
                     .isInstanceOf(H2R2dbcDialect::class.java)
             }
     }
@@ -223,7 +223,7 @@ class KomapperR2dbcAutoConfigurationTest {
                     .hasNotFailed()
                     .hasSingleBean(R2dbcDatabase::class.java)
                     .getBean(R2dbcDatabase::class.java)
-                    .extracting { it.config.dialect }
+                    .extracting { it!!.config.dialect }
                     .isInstanceOf(H2R2dbcDialect::class.java)
             }
     }
