@@ -1,0 +1,69 @@
+name: Release Rehearsal
+
+# Runs the release task of release.yml against a throwaway local repository.
+# Nothing is pushed to GitHub or published.
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/release.yml'
+      - '.github/workflows/release-rehearsal.yml'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: 'temurin'
+          java-version: 25
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare git config
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+
+      - name: Replace origin with a throwaway repository
+        run: |
+          git init --bare "$RUNNER_TEMP/origin.git"
+          git remote set-url origin "$RUNNER_TEMP/origin.git"
+          git checkout -B main
+          git push --set-upstream origin main
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Release
+        run: |
+          RELEASE_VERSION=$(sed -n 's/^version=\(.*\)-SNAPSHOT$/\1/p' gradle.properties)
+          echo "RELEASE_VERSION=$RELEASE_VERSION" >> "$GITHUB_ENV"
+          # The build task is excluded because build.yml already covers it
+          ./gradlew release -Prelease.releaseVersion="$RELEASE_VERSION" -x build
+
+      - name: Verify
+        run: |
+          set -x
+          origin="$RUNNER_TEMP/origin.git"
+          tag="v$RELEASE_VERSION"
+          git -C "$origin" log --oneline -3 main
+          git -C "$origin" show "$tag:gradle.properties" | grep -Fx "version=$RELEASE_VERSION"
+          git -C "$origin" show "$tag:README.md" | grep -F "val komapperVersion = \"$RELEASE_VERSION\""
+          next=$(git -C "$origin" show main:gradle.properties | grep -E '^version=.+-SNAPSHOT$')
+          test "$next" != "version=$RELEASE_VERSION-SNAPSHOT"
