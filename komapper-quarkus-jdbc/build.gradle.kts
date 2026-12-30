@@ -18,3 +18,11 @@ dependencies {
     runtimeOnly(project(":komapper-datetime-jdbc"))
     runtimeOnly(project(":komapper-template"))
 }
+
+tasks {
+    validateExtension {
+        // The task reads the jars of the runtime classpath but does not declare them as inputs.
+        // Without this, it can read a jar that another project is still writing.
+        dependsOn(configurations.runtimeClasspath)
+    }
+}
