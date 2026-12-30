@@ -29,7 +29,7 @@ For more documentation, go to our site:
 
 ## Prerequisite
 
-- Kotlin 2.3.21 or later
+- Kotlin 2.4.0 or later
 - JRE 17 or later
 - Gradle 8.2 or later
 
@@ -176,7 +176,7 @@ See [DESIGN_DOC](DESIGN_DOC.md) for the design policy of this project.
 | 2.1.21-2.0.2           | 5.x              | Yes           | 11              | 7.6.4              |
 | 2.2.20-2.0.3           | 5.x              | Yes           | 11              | 7.6.4              |
 | 2.3.0                  | 5.x - 6.1.0      | Yes           | 11              | 8.2                |
-| 2.3.21                 | 7.0.0 or later   | Yes           | 17              | 8.2                |
+| 2.3.21                 | 7.0.0            | Yes           | 17              | 8.2                |
 | 2.4.0                  | 7.0.0 or later   | Yes           | 17              | 8.2                |
 | 2.5.0                  | 7.0.0 or later   | Yes           | 17              | 8.2                |
 
