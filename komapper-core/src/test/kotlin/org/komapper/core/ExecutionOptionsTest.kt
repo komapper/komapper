@@ -58,6 +58,13 @@ internal class ExecutionOptionsTest {
     }
 
     @Test
+    fun suppressLogging_configTrue_queryFalse() {
+        val config = ExecutionOptions(suppressLogging = true)
+        val merged = config + SelectOptions(suppressLogging = false).getExecutionOptions()
+        assertEquals(false, merged.suppressLogging)
+    }
+
+    @Test
     fun suppressLogging_configDefault_queryTrue() {
         val config = ExecutionOptions()
         val merged = config + SelectOptions(suppressLogging = true).getExecutionOptions()

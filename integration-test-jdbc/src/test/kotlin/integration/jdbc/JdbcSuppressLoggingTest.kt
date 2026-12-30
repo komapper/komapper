@@ -52,6 +52,16 @@ class JdbcSuppressLoggingTest(private val db: JdbcDatabase) {
     }
 
     @Test
+    fun queryOptionOverridesDatabaseConfig() {
+        val logger = RecordingLogger()
+        val a = Meta.address
+        createDatabase(logger, suppressLogging = true).runQuery {
+            QueryDsl.from(a).where { a.addressId eq 1 }.options { it.copy(suppressLogging = false) }
+        }
+        assertTrue(logger.categories.contains(LogCategory.SQL), logger.categories.toString())
+    }
+
+    @Test
     fun notSuppressedByDefault() {
         val logger = RecordingLogger()
         val a = Meta.address

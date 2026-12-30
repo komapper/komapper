@@ -6,7 +6,7 @@ data class UpdateOptions(
     override val escapeSequence: String? = DEFAULT.escapeSequence,
     override val disableOptimisticLock: Boolean = DEFAULT.disableOptimisticLock,
     override val queryTimeoutSeconds: Int? = DEFAULT.queryTimeoutSeconds,
-    override val suppressLogging: Boolean = DEFAULT.suppressLogging,
+    override val suppressLogging: Boolean? = DEFAULT.suppressLogging,
     override val suppressOptimisticLockException: Boolean = DEFAULT.suppressOptimisticLockException,
     override val suppressEntityNotFoundException: Boolean = DEFAULT.suppressEntityNotFoundException,
 ) : BatchOptions, OptimisticLockOptions, MutationOptions, WhereOptions {
@@ -17,7 +17,7 @@ data class UpdateOptions(
             batchSize = null,
             disableOptimisticLock = false,
             queryTimeoutSeconds = null,
-            suppressLogging = false,
+            suppressLogging = null,
             suppressOptimisticLockException = false,
             suppressEntityNotFoundException = false,
         )

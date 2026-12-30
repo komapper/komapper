@@ -11,7 +11,7 @@ data class TemplateSelectOptions(
     override val fetchSize: Int? = DEFAULT.fetchSize,
     override val maxRows: Int? = DEFAULT.maxRows,
     override val queryTimeoutSeconds: Int? = DEFAULT.queryTimeoutSeconds,
-    override val suppressLogging: Boolean = DEFAULT.suppressLogging,
+    override val suppressLogging: Boolean? = DEFAULT.suppressLogging,
 ) : FetchOptions {
     companion object {
         val DEFAULT = TemplateSelectOptions(
@@ -19,7 +19,7 @@ data class TemplateSelectOptions(
             fetchSize = null,
             maxRows = null,
             queryTimeoutSeconds = null,
-            suppressLogging = false,
+            suppressLogging = null,
         )
     }
 }

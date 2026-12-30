@@ -8,7 +8,7 @@ data class InsertOptions(
     val disableSequenceAssignment: Boolean = DEFAULT.disableSequenceAssignment,
     val returnGeneratedKeys: Boolean = DEFAULT.returnGeneratedKeys,
     override val queryTimeoutSeconds: Int? = DEFAULT.queryTimeoutSeconds,
-    override val suppressLogging: Boolean = DEFAULT.suppressLogging,
+    override val suppressLogging: Boolean? = DEFAULT.suppressLogging,
     override val allowMissingWhereClause: Boolean = DEFAULT.allowMissingWhereClause,
     override val escapeSequence: String? = DEFAULT.escapeSequence,
 ) : WhereOptions, BatchOptions, QueryOptions {
@@ -18,7 +18,7 @@ data class InsertOptions(
             disableSequenceAssignment = false,
             returnGeneratedKeys = true,
             queryTimeoutSeconds = null,
-            suppressLogging = false,
+            suppressLogging = null,
             allowMissingWhereClause = true,
             escapeSequence = null,
         )
