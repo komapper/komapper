@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.reactive.collect
 import kotlinx.coroutines.runBlocking
 import org.komapper.core.DataType
+import org.komapper.core.StringLiterals
 import org.komapper.core.ThreadSafe
 import org.komapper.core.spi.DataTypeConverter
 import org.komapper.core.type.BlobByteArray
@@ -288,7 +289,7 @@ class R2dbcClobType(override val name: String, toLiteral: (DataType.(Clob?) -> S
 }
 
 class R2dbcClobStringType(override val name: String, toLiteral: (DataType.(ClobString?) -> String)? = null) :
-    AbstractR2dbcDataType<ClobString>(typeOf<ClobString>(), JDBCType.CLOB, Clob::class.javaObjectType, toLiteral) {
+    AbstractR2dbcDataType<ClobString>(typeOf<ClobString>(), JDBCType.CLOB, Clob::class.javaObjectType, toLiteral ?: { StringLiterals.quote(it?.value) }) {
     override fun getValue(row: Row, index: Int): ClobString? {
         val text = row.get(index, String::class.java)
         return if (text == null) null else ClobString(text)
@@ -524,7 +525,7 @@ class R2dbcShortType(override val name: String, toLiteral: (DataType.(Short?) ->
 }
 
 class R2dbcStringType(override val name: String, toLiteral: (DataType.(String?) -> String)? = null) :
-    AbstractR2dbcDataType<String>(typeOf<String>(), JDBCType.VARCHAR, toLiteral = toLiteral) {
+    AbstractR2dbcDataType<String>(typeOf<String>(), JDBCType.VARCHAR, toLiteral = toLiteral ?: { StringLiterals.quote(it) }) {
     override fun convertBeforeGetting(value: Any): String {
         return when (value) {
             is String -> value

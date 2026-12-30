@@ -1,5 +1,6 @@
 package org.komapper.dialect.mysql.jdbc
 
+import org.komapper.core.StringLiterals
 import org.komapper.dialect.mysql.MySqlLiteral.toDoubleLiteral
 import org.komapper.dialect.mysql.MySqlLiteral.toOffsetDateTimeLiteral
 import org.komapper.jdbc.AbstractJdbcDataTypeProvider
@@ -46,7 +47,7 @@ class MySqlJdbcDataTypeProvider(next: JdbcDataTypeProvider) : AbstractJdbcDataTy
             JdbcBlobByteArrayType("blob"),
             JdbcDoubleType("double precision") { toDoubleLiteral(it) },
             JdbcClobType("text"),
-            JdbcClobStringType("text"),
+            JdbcClobStringType("text") { StringLiterals.quote(it?.value, backslashEscapes = true) },
             JdbcFloatType("real"),
             JdbcInstantAsTimestampType("timestamp(6)"),
             JdbcIntType("integer"),
@@ -58,7 +59,7 @@ class MySqlJdbcDataTypeProvider(next: JdbcDataTypeProvider) : AbstractJdbcDataTy
             JdbcNClobType("text"),
             JdbcOffsetDateTimeType("timestamp(6)") { toOffsetDateTimeLiteral(it) },
             JdbcShortType("smallint"),
-            JdbcStringType("varchar(500)"),
+            JdbcStringType("varchar(500)") { StringLiterals.quote(it, backslashEscapes = true) },
             JdbcSQLXMLType("text"),
             JdbcUByteType("smallint"),
             JdbcUIntType("bigint"),

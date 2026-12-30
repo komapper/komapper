@@ -1,5 +1,6 @@
 package org.komapper.dialect.mysql.r2dbc
 
+import org.komapper.core.StringLiterals
 import org.komapper.dialect.mysql.MySqlLiteral.toDoubleLiteral
 import org.komapper.dialect.mysql.MySqlLiteral.toOffsetDateTimeLiteral
 import org.komapper.r2dbc.AbstractR2dbcDataTypeProvider
@@ -44,7 +45,7 @@ class MySqlR2dbcDataTypeProvider(next: R2dbcDataTypeProvider) :
             R2dbcByteArrayType("varbinary(500)"),
             R2dbcBlobByteArrayType("blob"),
             R2dbcClobType("text"),
-            R2dbcClobStringType("text"),
+            R2dbcClobStringType("text") { StringLiterals.quote(it?.value, backslashEscapes = true) },
             R2dbcDoubleType("double precision") { toDoubleLiteral(it) },
             R2dbcFloatType("real"),
             R2dbcInstantAsTimestampType("timestamp"),
@@ -56,7 +57,7 @@ class MySqlR2dbcDataTypeProvider(next: R2dbcDataTypeProvider) :
             R2dbcLongType("bigint"),
             R2dbcOffsetDateTimeType("timestamp") { toOffsetDateTimeLiteral(it) },
             R2dbcShortType("smallint"),
-            R2dbcStringType("varchar(500)"),
+            R2dbcStringType("varchar(500)") { StringLiterals.quote(it, backslashEscapes = true) },
             R2dbcUByteType("smallint"),
             R2dbcUIntType("bigint"),
             R2dbcUShortType("integer"),

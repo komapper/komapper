@@ -1,5 +1,6 @@
 package org.komapper.core.dsl.operator
 
+import org.komapper.core.StringLiterals
 import org.komapper.core.dsl.expression.ColumnExpression
 import org.komapper.core.dsl.expression.NullLiteralExpression
 import org.komapper.core.dsl.expression.NullableLiteralExpression
@@ -91,25 +92,17 @@ fun literal(value: OffsetDateTime?): ColumnExpression<OffsetDateTime, OffsetDate
 /**
  * Builds a [String] literal.
  * @param value the value of the literal.
- * @exception IllegalArgumentException if the value contains the single quotation.
+ * @exception IllegalArgumentException if the value contains an unescaped single quote.
  */
 fun literal(value: String?): ColumnExpression<String, String> {
-    if (value != null && containsSingleQuote(value)) {
-        throw IllegalArgumentException("The value must not contain the single quote.")
+    if (value != null) {
+        StringLiterals.check(value)
     }
     return createSimpleNullableLiteralExpression(value, typeOf<String>())
 }
 
 internal fun containsSingleQuote(value: String): Boolean {
-    var quote = false
-    for (c in value) {
-        if (c == '\'') {
-            quote = !quote
-        } else if (quote) {
-            return true
-        }
-    }
-    return quote
+    return StringLiterals.containsUnescapedSingleQuote(value)
 }
 
 /**

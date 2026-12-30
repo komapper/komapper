@@ -31,6 +31,11 @@ class LiteralExpressionsTest {
     }
 
     @Test
+    fun literal_string_escapedSingleQuote() {
+        assertEquals(literal("it''s"), literal("it''s"))
+    }
+
+    @Test
     fun testContainsSingleQuote() {
         assertTrue(containsSingleQuote("'unclosed"))
         assertTrue(containsSingleQuote("unclosed'"))

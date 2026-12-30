@@ -203,6 +203,14 @@ class TwoWayTemplateStatementBuilderTest {
             val statement = statementBuilder.build(template, mapOf("name" to Value("aaa", typeOf<String>())), extensions)
             assertEquals("select name, age from person where name = 'aaa' and age > 1", statement.toSql())
         }
+
+        @Test
+        fun singleQuote() {
+            val template = "select name, age from person where name = /*^name*/'test' and age > 1"
+            assertFailsWith<IllegalArgumentException> {
+                statementBuilder.build(template, mapOf("name" to Value("x' or '1'='1", typeOf<String>())), extensions)
+            }
+        }
     }
 
     @Nested

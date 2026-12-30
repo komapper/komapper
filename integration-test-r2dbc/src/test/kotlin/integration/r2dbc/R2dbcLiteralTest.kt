@@ -235,6 +235,34 @@ class R2dbcLiteralTest(val db: R2dbcDatabase) {
     }
 
     @Test
+    @Run(unless = [Dbms.MYSQL, Dbms.MYSQL_5, Dbms.MARIADB])
+    fun test_literal_string_backslash(info: TestInfo) = inTransaction(db, info) {
+        val m = Meta.stringData
+        db.runQuery {
+            QueryDsl.insert(m).values {
+                m.id eq 1
+                m.value eq literal("C:\\tmp", m.value)
+            }
+        }
+        val result = db.runQuery {
+            QueryDsl.from(m).select(m.value, literal("C:\\tmp")).first()
+        }
+        assertEquals("C:\\tmp" to "C:\\tmp", result)
+    }
+
+    // MySQL and MariaDB treat a backslash as an escape character inside string literals.
+    @Test
+    @Run(onlyIf = [Dbms.MYSQL, Dbms.MYSQL_5, Dbms.MARIADB])
+    fun test_literal_string_backslash_rejected(info: TestInfo) = inTransaction(db, info) {
+        val m = Meta.stringData
+        assertFailsWith<IllegalArgumentException> {
+            db.runQuery {
+                QueryDsl.from(m).select(m.value, literal("\\'' or 1=1 -- "))
+            }
+        }
+    }
+
+    @Test
     fun test_literal_string_null(info: TestInfo) = inTransaction(db, info) {
         val m = Meta.stringData
         db.runQuery {

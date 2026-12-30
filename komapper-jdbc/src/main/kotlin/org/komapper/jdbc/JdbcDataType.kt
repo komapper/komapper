@@ -1,6 +1,7 @@
 package org.komapper.jdbc
 
 import org.komapper.core.DataType
+import org.komapper.core.StringLiterals
 import org.komapper.core.ThreadSafe
 import org.komapper.core.spi.DataTypeConverter
 import org.komapper.core.type.BlobByteArray
@@ -329,7 +330,7 @@ class JdbcClobType(override val name: String, toLiteral: (DataType.(Clob?) -> St
 }
 
 class JdbcClobStringType(override val name: String, toLiteral: (DataType.(ClobString?) -> String)? = null) :
-    AbstractJdbcDataType<ClobString>(typeOf<ClobString>(), JDBCType.CLOB, toLiteral) {
+    AbstractJdbcDataType<ClobString>(typeOf<ClobString>(), JDBCType.CLOB, toLiteral ?: { StringLiterals.quote(it?.value) }) {
     override fun doGetValue(rs: ResultSet, index: Int): ClobString? {
         val text = rs.getString(index)
         return if (text == null) null else ClobString(text)
@@ -669,7 +670,7 @@ class JdbcShortType(override val name: String, toLiteral: (DataType.(Short?) -> 
 }
 
 class JdbcStringType(override val name: String, toLiteral: (DataType.(String?) -> String)? = null) :
-    AbstractJdbcDataType<String>(typeOf<String>(), JDBCType.VARCHAR, toLiteral) {
+    AbstractJdbcDataType<String>(typeOf<String>(), JDBCType.VARCHAR, toLiteral ?: { StringLiterals.quote(it) }) {
     override fun doGetValue(rs: ResultSet, index: Int): String? {
         return rs.getString(index)
     }

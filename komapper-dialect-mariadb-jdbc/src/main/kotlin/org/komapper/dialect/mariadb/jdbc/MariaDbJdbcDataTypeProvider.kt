@@ -1,5 +1,6 @@
 package org.komapper.dialect.mariadb.jdbc
 
+import org.komapper.core.StringLiterals
 import org.komapper.dialect.mariadb.MariaDbLiteral.toDoubleLiteral
 import org.komapper.jdbc.AbstractJdbcDataTypeProvider
 import org.komapper.jdbc.JdbcBigDecimalType
@@ -44,7 +45,7 @@ class MariaDbJdbcDataTypeProvider(next: JdbcDataTypeProvider) : AbstractJdbcData
             JdbcBlobByteArrayType("blob"),
             JdbcDoubleType("double precision") { toDoubleLiteral(it) },
             JdbcClobType("text"),
-            JdbcClobStringType("text"),
+            JdbcClobStringType("text") { StringLiterals.quote(it?.value, backslashEscapes = true) },
             JdbcFloatType("real"),
             JdbcInstantAsTimestampType("timestamp"),
             JdbcIntType("integer"),
@@ -55,7 +56,7 @@ class MariaDbJdbcDataTypeProvider(next: JdbcDataTypeProvider) : AbstractJdbcData
             JdbcLongType("bigint"),
             JdbcNClobType("text"),
             JdbcShortType("smallint"),
-            JdbcStringType("varchar(500)"),
+            JdbcStringType("varchar(500)") { StringLiterals.quote(it, backslashEscapes = true) },
             JdbcSQLXMLType("text"),
             JdbcUByteType("smallint"),
             JdbcUIntType("bigint"),
