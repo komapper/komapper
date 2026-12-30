@@ -56,8 +56,10 @@ class DefaultEntityUpdateStatementBuilder<ENTITY : Any, ID : Any, META : EntityM
         val target = context.target
         val idProperties = target.idProperties()
         val versionProperty = target.versionProperty()
-        val criteria = context.getWhereCriteria()
         val versionRequired = versionProperty != null && !context.options.disableOptimisticLock
+        val criteria = context.getWhereCriteria().let {
+            if (idProperties.isNotEmpty() || versionRequired) it.groupIfContainsOr() else it
+        }
         return with(StatementBuffer()) {
             val support = BuilderSupport(dialect, EmptyAliasManager, this)
             if (criteria.isNotEmpty() || idProperties.isNotEmpty() || versionRequired) {

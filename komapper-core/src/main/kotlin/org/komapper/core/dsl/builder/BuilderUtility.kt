@@ -17,10 +17,25 @@ import org.komapper.core.dsl.scope.OnScope
 import org.komapper.core.dsl.scope.WhereScope
 
 fun WhereProvider.getWhereCriteria(): List<Criterion> {
-    val where = getCompositeWhere()
-    val support = FilterScopeSupport(::WhereScope)
-    WhereScope(support).apply(where)
-    return support.toList()
+    val groups = getWhereDeclarations().map { where ->
+        val support = FilterScopeSupport(::WhereScope)
+        WhereScope(support).apply(where)
+        support.toList()
+    }
+    val nonEmptyGroups = groups.filter { it.isNotEmpty() }
+    return if (nonEmptyGroups.size <= 1) {
+        nonEmptyGroups.singleOrNull() ?: emptyList()
+    } else {
+        nonEmptyGroups.flatMap { it.groupIfContainsOr() }
+    }
+}
+
+/**
+ * Encloses the criteria in parentheses when they contain the OR operator,
+ * so that they can be safely combined with other criteria by the AND operator.
+ */
+internal fun List<Criterion>.groupIfContainsOr(): List<Criterion> {
+    return if (any { it is Criterion.Or }) listOf(Criterion.And(this)) else this
 }
 
 internal fun Join<*, *, *>.getOnCriteria(): List<Criterion> {
