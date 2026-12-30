@@ -119,3 +119,18 @@ val query = QueryDsl.from(metamodel).where { metamodel.field eq "value" }
 - Follow existing code patterns in neighboring modules
 - Use appropriate dialect modules for database-specific features
 - Ensure compatibility with both JDBC and R2DBC when modifying core functionality
+
+### Pull Request Labels
+No workflow labels pull requests, so add a label when creating one. Release Drafter uses the labels to categorize the release notes and to choose the next version (see `.github/release-drafter.yml`); pull requests without a label are left uncategorized.
+
+- Choose the label from the content of the change, not from the branch name
+- Add exactly one of these category labels:
+  - `feature`: new functionality for users (raises the minor version)
+  - `fix`: bug fixes, including security fixes
+  - `perf`, `refactor`, `test`, `ci`: changes of that kind that neither add a feature nor fix a bug
+  - `chore`: other maintenance
+  - `docs`: documentation only
+  - `dependencies`: dependency upgrades
+- Also add `major` if the change breaks compatibility and requires a major version
+- Add `skip-changelog` only to leave the pull request out of the release notes
+- When reviewing or merging a pull request that has no category label, such as one from an outside contributor, add the label
