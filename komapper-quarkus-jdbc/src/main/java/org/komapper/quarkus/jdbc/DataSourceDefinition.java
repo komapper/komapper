@@ -4,10 +4,10 @@ public class DataSourceDefinition {
   public String name;
   public boolean isDefault;
   public String driver;
-  public int batchSize;
-  public int fetchSize;
-  public int maxRows;
-  public int queryTimeout;
+  public Integer batchSize;
+  public Integer fetchSize;
+  public Integer maxRows;
+  public Integer queryTimeout;
 
   @Override
   public String toString() {

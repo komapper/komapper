@@ -55,6 +55,7 @@ public class KomapperRecorder {
       var dataSource = dataSourceResolver.resolve(dataSourceDefinition.name);
       var session = new QuarkusJdbcTransactionSession(transactionManager, dataSource);
       var dataFactory = new DefaultJdbcDataFactory(session);
+      // Null means "not configured", so that the value of the ExecutionOptions bean is kept.
       var newExecutionOptions =
           executionOptions.plus(
               new ExecutionOptions(
@@ -62,7 +63,7 @@ public class KomapperRecorder {
                   dataSourceDefinition.fetchSize,
                   dataSourceDefinition.maxRows,
                   dataSourceDefinition.queryTimeout,
-                  false));
+                  null));
       var statistics = container.instance(StatisticManager.class).get();
       return new JdbcDatabaseConfig() {
 
