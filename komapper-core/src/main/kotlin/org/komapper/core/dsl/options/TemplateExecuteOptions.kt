@@ -9,13 +9,13 @@ data class TemplateExecuteOptions(
      */
     val escapeSequence: String? = DEFAULT.escapeSequence,
     override val queryTimeoutSeconds: Int? = DEFAULT.queryTimeoutSeconds,
-    override val suppressLogging: Boolean = DEFAULT.suppressLogging,
+    override val suppressLogging: Boolean? = DEFAULT.suppressLogging,
 ) : QueryOptions {
     companion object {
         val DEFAULT = TemplateExecuteOptions(
             escapeSequence = null,
             queryTimeoutSeconds = null,
-            suppressLogging = false,
+            suppressLogging = null,
         )
     }
 }

@@ -13,8 +13,9 @@ interface QueryOptions : ExecutionOptionsProvider {
 
     /**
      * Whether to suppress SQL logging.
+     * If the value is null, the value of [ExecutionOptions.suppressLogging] will be used.
      */
-    val suppressLogging: Boolean
+    val suppressLogging: Boolean?
 
     override fun getExecutionOptions(): ExecutionOptions {
         return ExecutionOptions(

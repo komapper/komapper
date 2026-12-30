@@ -7,7 +7,7 @@ data class SelectOptions(
     val hint: String? = DEFAULT.hint,
     override val maxRows: Int? = DEFAULT.maxRows,
     override val queryTimeoutSeconds: Int? = DEFAULT.queryTimeoutSeconds,
-    override val suppressLogging: Boolean = DEFAULT.suppressLogging,
+    override val suppressLogging: Boolean? = DEFAULT.suppressLogging,
 ) : FetchOptions, WhereOptions {
     companion object {
         val DEFAULT = SelectOptions(
@@ -17,7 +17,7 @@ data class SelectOptions(
             hint = null,
             maxRows = null,
             queryTimeoutSeconds = null,
-            suppressLogging = false,
+            suppressLogging = null,
         )
     }
 }
