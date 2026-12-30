@@ -64,7 +64,7 @@ plugins {
     id("com.google.devtools.ksp") version "2.3.15"
 }
 
-val komapperVersion = "7.0.0"
+val komapperVersion = "8.0.0"
 
 dependencies {
     platform("org.komapper:komapper-platform:$komapperVersion").let {
