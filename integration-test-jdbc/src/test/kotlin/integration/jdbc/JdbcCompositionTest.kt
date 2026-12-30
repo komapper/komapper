@@ -1,6 +1,9 @@
 package integration.jdbc
 
 import integration.core.Address
+import integration.core.Dbms
+import integration.core.Department
+import integration.core.Run
 import integration.core.address
 import integration.core.department
 import integration.core.employee
@@ -25,6 +28,7 @@ import org.komapper.core.dsl.query.zip
 import org.komapper.jdbc.JdbcDatabase
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 @ExtendWith(JdbcEnv::class)
@@ -91,6 +95,57 @@ class JdbcCompositionTest(private val db: JdbcDatabase) {
         val (newAddress, list) = db.runQuery(query)
         assertEquals(16, newAddress.addressId)
         assertEquals(14, list.size)
+    }
+
+    @Test
+    @Run(unless = [Dbms.POSTGRESQL])
+    fun flatMap_checksInnerQuery() {
+        val a = Meta.address
+        val d = Meta.department
+        val address = Address(16, "STREET 16", 0)
+        val query = QueryDsl.insert(a).single(address).flatMap {
+            QueryDsl.insert(d).dangerouslyOnDuplicateKeyUpdate("test")
+                .single(Department(5, 10, "PLANNING", "TOKYO", 10))
+        }
+        assertFailsWith<UnsupportedOperationException> {
+            db.runQuery(query)
+            Unit
+        }
+    }
+
+    @Test
+    @Run(unless = [Dbms.POSTGRESQL])
+    fun flatZip_checksInnerQuery() {
+        val a = Meta.address
+        val d = Meta.department
+        val address = Address(16, "STREET 16", 0)
+        val query = QueryDsl.insert(a).single(address).flatZip {
+            QueryDsl.insert(d).dangerouslyOnDuplicateKeyUpdate("test")
+                .single(Department(5, 10, "PLANNING", "TOKYO", 10))
+        }
+        assertFailsWith<UnsupportedOperationException> {
+            db.runQuery(query)
+            Unit
+        }
+    }
+
+    // MySQL and MariaDB cannot apply a search condition in an upsert statement.
+    // Without the check, the condition would be dropped silently and every conflicting row would be updated.
+    @Test
+    @Run(onlyIf = [Dbms.MYSQL, Dbms.MYSQL_5, Dbms.MARIADB])
+    fun flatMap_checksSearchConditionInUpsert() {
+        val a = Meta.address
+        val d = Meta.department
+        val address = Address(16, "STREET 16", 0)
+        val query = QueryDsl.insert(a).single(address).flatMap {
+            QueryDsl.insert(d).onDuplicateKeyUpdate()
+                .where { d.location eq "NOT FOUND" }
+                .single(Department(1, 10, "PLANNING", "TOKYO", 1))
+        }
+        assertFailsWith<UnsupportedOperationException> {
+            db.runQuery(query)
+            Unit
+        }
     }
 
     @Test
