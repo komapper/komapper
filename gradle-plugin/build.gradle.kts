@@ -16,7 +16,7 @@ gradlePlugin {
             displayName = project.description
             description = project.description
             implementationClass = "org.komapper.gradle.KomapperPlugin"
-            tags.set(listOf("komapper", "code generator"))
+            tags.set(listOf("komapper", "code-generator"))
         }
     }
 }
