@@ -1,6 +1,7 @@
 package org.komapper.jdbc
 
 import org.komapper.core.DataType
+import org.komapper.core.StringLiterals
 import org.komapper.core.ThreadSafe
 import org.komapper.core.spi.DataTypeConverter
 import org.komapper.core.type.BlobByteArray
@@ -347,6 +348,10 @@ class JdbcClobStringType(override val name: String, toLiteral: (DataType.(ClobSt
     override fun doToString(value: ClobString): String {
         return value.value
     }
+
+    override fun toLiteral(value: ClobString?): String {
+        return if (value == null) "null" else StringLiterals.quote(value.value)
+    }
 }
 
 class JdbcDoubleType(override val name: String, toLiteral: (DataType.(Double?) -> String)? = null) :
@@ -684,6 +689,13 @@ class JdbcStringType(override val name: String, toLiteral: (DataType.(String?) -
 
     override fun doToString(value: String): String {
         return "'$value'"
+    }
+
+    override fun toLiteral(value: String?): String {
+        if (value != null) {
+            StringLiterals.check(value)
+        }
+        return super.toLiteral(value)
     }
 }
 

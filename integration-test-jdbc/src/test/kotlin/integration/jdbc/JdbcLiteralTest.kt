@@ -402,6 +402,17 @@ class JdbcLiteralTest(val db: JdbcDatabase) {
     }
 
     @Test
+    fun test_literal_string_backslash() {
+        val m = Meta.stringData
+        assertFailsWith<IllegalArgumentException> {
+            db.runQuery {
+                QueryDsl.from(m).select(m.value, literal("\\'' or 1=1 -- "))
+            }
+            Unit
+        }
+    }
+
+    @Test
     fun test_literal_string_null() {
         val m = Meta.stringData
         db.runQuery {

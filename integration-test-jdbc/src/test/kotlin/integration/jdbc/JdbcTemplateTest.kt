@@ -177,6 +177,30 @@ class JdbcTemplateTest(private val db: JdbcDatabase) {
     }
 
     @Test
+    fun literal_string() {
+        val list = db.runQuery {
+            val sql = "select * from address where street = /*^street*/'test'"
+            QueryDsl.fromTemplate(sql)
+                .bind("street", "STREET 10")
+                .select(asAddress)
+        }
+        assertEquals(1, list.size)
+    }
+
+    @Test
+    fun literal_string_singleQuote() {
+        assertFailsWith<IllegalArgumentException> {
+            db.runQuery {
+                val sql = "select * from address where street = /*^street*/'test'"
+                QueryDsl.fromTemplate(sql)
+                    .bind("street", "x' or '1'='1")
+                    .select(asAddress)
+            }
+            Unit
+        }
+    }
+
+    @Test
     fun bind_unknownBindVariable() {
         val ex = assertFailsWith<Exception> {
             db.runQuery {

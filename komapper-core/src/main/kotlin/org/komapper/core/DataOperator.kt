@@ -65,6 +65,10 @@ object DryRunDataOperator : DataOperator {
         }
     }
 
+    override fun <T : Any> formatValueToLiteral(value: T?, type: KType): String {
+        return if (value is String) StringLiterals.quote(value) else formatValue(value, type, masking = false)
+    }
+
     override fun <T : Any> getDataTypeName(type: KType): String {
         throw UnsupportedOperationException()
     }
