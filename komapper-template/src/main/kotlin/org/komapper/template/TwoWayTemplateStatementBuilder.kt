@@ -14,10 +14,12 @@ import org.komapper.core.template.sql.SqlNode
 import org.komapper.core.template.sql.SqlNodeFactory
 import kotlin.reflect.KClass
 import kotlin.reflect.KProperty1
+import kotlin.reflect.KType
 import kotlin.reflect.full.createType
 import kotlin.reflect.full.declaredMemberProperties
 import kotlin.reflect.full.memberProperties
 import kotlin.reflect.full.primaryConstructor
+import kotlin.reflect.full.starProjectedType
 import kotlin.reflect.jvm.isAccessible
 import kotlin.reflect.typeOf
 
@@ -190,7 +192,7 @@ internal class TwoWayTemplateStatementBuilder(
 
         is SqlNode.LiteralValueDirective -> {
             val (obj, type) = eval(node.location, node.expression, state.asExprContext())
-            val literal = dialect.formatValueToLiteral(obj, type)
+            val literal = dialect.formatValueToLiteral(obj, resolveLiteralType(obj, type))
             state.append(literal)
             node.nodeList.fold(state, ::visit)
         }
@@ -287,6 +289,18 @@ internal class TwoWayTemplateStatementBuilder(
         is SqlNode.WithDirective,
         -> {
             error("unreachable")
+        }
+    }
+
+    /**
+     * A value declared as `Any` must be formatted by its runtime type.
+     * Otherwise, a string would be embedded in SQL without being checked and quoted.
+     */
+    private fun resolveLiteralType(o: Any?, type: KType): KType {
+        return if (o != null && type.classifier == Any::class) {
+            o::class.starProjectedType
+        } else {
+            type
         }
     }
 

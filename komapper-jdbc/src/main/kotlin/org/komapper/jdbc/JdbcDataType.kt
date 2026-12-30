@@ -144,7 +144,7 @@ abstract class AbstractJdbcDataType<T : Any>(
 }
 
 class JdbcAnyType(override val name: String, toLiteral: (DataType.(Any?) -> String)? = null) :
-    AbstractJdbcDataType<Any>(typeOf<Any>(), JDBCType.OTHER, toLiteral) {
+    AbstractJdbcDataType<Any>(typeOf<Any>(), JDBCType.OTHER, toLiteral ?: { rejectLiteral(it) }) {
     override fun doGetValue(rs: ResultSet, index: Int): Any? {
         return rs.getObject(index)
     }
@@ -155,6 +155,15 @@ class JdbcAnyType(override val name: String, toLiteral: (DataType.(Any?) -> Stri
 
     override fun doSetValue(ps: PreparedStatement, index: Int, value: Any) {
         ps.setObject(index, value, sqlType.vendorTypeNumber)
+    }
+
+    private companion object {
+        fun rejectLiteral(value: Any?): String {
+            if (value == null) return "null"
+            throw IllegalArgumentException(
+                "The value of the type \"${value::class.qualifiedName}\" cannot be converted to a literal because it is declared as \"kotlin.Any\".",
+            )
+        }
     }
 }
 

@@ -81,8 +81,9 @@ class DefaultR2dbcDataOperator(private val dialect: R2dbcDialect, private val da
     }
 
     override fun <T : Any> formatValueToLiteral(value: T?, type: KType): String {
-        val dataType = getDataTypeOrNull<T>(type)
-        return dataType?.toLiteral(value) ?: formatValue(value, type, masking = false)
+        // Without a data type, there is no way to know whether the value can be embedded safely.
+        val dataType = if (value == null) getDataTypeOrNull<T>(type) else getDataType<T>(type)
+        return dataType?.toLiteral(value) ?: "null"
     }
 
     override fun <T : Any> getDataType(type: KType): R2dbcDataType<T> {

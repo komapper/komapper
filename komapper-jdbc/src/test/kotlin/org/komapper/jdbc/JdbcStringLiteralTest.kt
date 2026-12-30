@@ -21,6 +21,13 @@ class JdbcStringLiteralTest {
     }
 
     @Test
+    fun any() {
+        assertEquals("null", JdbcAnyType("other").toLiteral(null))
+        assertEquals("custom", JdbcAnyType("other") { "custom" }.toLiteral("abc"))
+        assertFailsWith<IllegalArgumentException> { JdbcAnyType("other").toLiteral("abc") }
+    }
+
+    @Test
     fun customToLiteral() {
         val stringType = JdbcStringType("varchar") { "'" + it?.replace("'", "''") + "'" }
         val clobStringType = JdbcClobStringType("clob") { "'" + it?.value?.replace("'", "''") + "'" }
