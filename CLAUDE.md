@@ -121,16 +121,26 @@ val query = QueryDsl.from(metamodel).where { metamodel.field eq "value" }
 - Ensure compatibility with both JDBC and R2DBC when modifying core functionality
 
 ### Pull Request Labels
-No workflow labels pull requests, so add a label when creating one. Release Drafter uses the labels to categorize the release notes and to choose the next version (see `.github/release-drafter.yml`); pull requests without a label are left uncategorized.
+No workflow labels pull requests, so add a label when creating one. GitHub's generated release notes use the labels to categorize the changes (see `.github/release.yml`); pull requests without a label go under "Other Changes".
 
 - Choose the label from the content of the change, not from the branch name
 - Add exactly one of these category labels:
-  - `feature`: new functionality for users (raises the minor version)
+  - `feature`: new functionality for users
   - `fix`: bug fixes, including security fixes
   - `perf`, `refactor`, `test`, `ci`: changes of that kind that neither add a feature nor fix a bug
   - `chore`: other maintenance
   - `docs`: documentation only
   - `dependencies`: dependency upgrades
-- Also add `major` if the change breaks compatibility and requires a major version
+- Also add `major` if the change breaks compatibility, so that the maintainer can choose the release version
 - Add `skip-changelog` only to leave the pull request out of the release notes
 - When reviewing or merging a pull request that has no category label, such as one from an outside contributor, add the label
+
+### Releasing
+- Leave running the release workflow and publishing the release to the maintainer, unless asked to do them
+- Choose the version from the merged pull requests: raise the major version for a breaking change (`major`), the minor version for a new feature (`feature`), and otherwise the patch version
+- Preview the release notes before releasing, and add missing labels (replace `X.Y.Z` with the version to release and `W.W.W` with the previous one):
+  ```
+  gh api repos/komapper/komapper/releases/generate-notes -f tag_name=vX.Y.Z -f target_commitish=main -f previous_tag_name=vW.W.W --jq .body
+  ```
+- Run the release workflow (`.github/workflows/release.yml`) with the version. It pushes the tag, creates a draft release with the generated notes, and publishes the artifacts to Maven Central
+- Review the draft release and publish it
