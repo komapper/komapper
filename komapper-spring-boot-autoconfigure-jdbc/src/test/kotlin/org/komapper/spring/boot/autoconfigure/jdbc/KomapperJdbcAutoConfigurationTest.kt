@@ -196,7 +196,7 @@ class KomapperJdbcAutoConfigurationTest {
                     .hasNotFailed()
                     .hasSingleBean(JdbcDatabase::class.java)
                     .getBean(JdbcDatabase::class.java)
-                    .extracting { it.config.dialect }
+                    .extracting { it!!.config.dialect }
                     .isInstanceOf(H2JdbcDialect::class.java)
             }
     }
@@ -230,7 +230,7 @@ class KomapperJdbcAutoConfigurationTest {
                     .hasNotFailed()
                     .hasSingleBean(JdbcDatabase::class.java)
                     .getBean(JdbcDatabase::class.java)
-                    .extracting { it.config.dialect }
+                    .extracting { it!!.config.dialect }
                     .isInstanceOf(H2JdbcDialect::class.java)
             }
     }
