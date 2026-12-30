@@ -1,7 +1,11 @@
 package integration.r2dbc
 
 import integration.core.Address
+import integration.core.Dbms
+import integration.core.Department
+import integration.core.Run
 import integration.core.address
+import integration.core.department
 import integration.core.employee
 import org.junit.jupiter.api.TestInfo
 import org.junit.jupiter.api.extension.ExtendWith
@@ -16,6 +20,7 @@ import org.komapper.core.dsl.query.zip
 import org.komapper.r2dbc.R2dbcDatabase
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 @ExtendWith(R2dbcEnv::class)
@@ -82,5 +87,35 @@ class R2dbcCompositionTest(private val db: R2dbcDatabase) {
         val (newAddress, flow) = db.runQuery(query)
         assertEquals(16, newAddress.addressId)
         assertEquals(14, flow.count())
+    }
+
+    @Test
+    @Run(unless = [Dbms.POSTGRESQL])
+    fun flatMap_checksInnerQuery(info: TestInfo) = inTransaction(db, info) {
+        val a = Meta.address
+        val d = Meta.department
+        val address = Address(16, "STREET 16", 0)
+        val query = QueryDsl.insert(a).single(address).flatMap {
+            QueryDsl.insert(d).dangerouslyOnDuplicateKeyUpdate("test")
+                .single(Department(5, 10, "PLANNING", "TOKYO", 10))
+        }
+        assertFailsWith<UnsupportedOperationException> {
+            db.runQuery(query)
+        }
+    }
+
+    @Test
+    @Run(unless = [Dbms.POSTGRESQL])
+    fun flatZip_checksInnerQuery(info: TestInfo) = inTransaction(db, info) {
+        val a = Meta.address
+        val d = Meta.department
+        val address = Address(16, "STREET 16", 0)
+        val query = QueryDsl.insert(a).single(address).flatZip {
+            QueryDsl.insert(d).dangerouslyOnDuplicateKeyUpdate("test")
+                .single(Department(5, 10, "PLANNING", "TOKYO", 10))
+        }
+        assertFailsWith<UnsupportedOperationException> {
+            db.runQuery(query)
+        }
     }
 }

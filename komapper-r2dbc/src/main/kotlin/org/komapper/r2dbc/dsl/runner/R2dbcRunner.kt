@@ -81,7 +81,9 @@ sealed interface R2dbcRunner<T> : Runner {
 
         override suspend fun run(config: R2dbcDatabaseConfig): S {
             val value = runner.run(config)
-            return transform(value).run(config)
+            val next = transform(value)
+            next.check(config)
+            return next.run(config)
         }
 
         override fun dryRun(config: DatabaseConfig): DryRunStatement {
@@ -101,7 +103,9 @@ sealed interface R2dbcRunner<T> : Runner {
 
         override suspend fun run(config: R2dbcDatabaseConfig): Pair<T, S> {
             val value = runner.run(config)
-            return value to transform(value).run(config)
+            val next = transform(value)
+            next.check(config)
+            return value to next.run(config)
         }
 
         override fun dryRun(config: DatabaseConfig): DryRunStatement {
