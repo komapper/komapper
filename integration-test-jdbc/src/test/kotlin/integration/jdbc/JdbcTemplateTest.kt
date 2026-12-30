@@ -457,4 +457,42 @@ class JdbcTemplateTest(private val db: JdbcDatabase) {
             address,
         )
     }
+
+    @Test
+    fun literal_any() {
+        val list = db.runQuery {
+            val sql = "select * from address where street = /*^street*/'test' and address_id = /*^id*/0"
+            QueryDsl.fromTemplate(sql)
+                .bind<Any, _>("street", "STREET 10")
+                .bind<Any, _>("id", 10)
+                .select(asAddress)
+        }
+        assertEquals(listOf(10), list.map { it.addressId })
+    }
+
+    @Test
+    fun literal_any_singleQuote() {
+        assertFailsWith<IllegalArgumentException> {
+            db.runQuery {
+                val sql = "select * from address where street = /*^street*/'test'"
+                QueryDsl.fromTemplate(sql)
+                    .bind<Any, _>("street", "x' or '1'='1")
+                    .select(asAddress)
+            }
+            Unit
+        }
+    }
+
+    @Test
+    fun literal_any_unsupportedType() {
+        assertFailsWith<IllegalStateException> {
+            db.runQuery {
+                val sql = "select * from address where street = /*^street*/'test'"
+                QueryDsl.fromTemplate(sql)
+                    .bind<Any, _>("street", StringBuilder("'' or 1 = 1"))
+                    .select(asAddress)
+            }
+            Unit
+        }
+    }
 }

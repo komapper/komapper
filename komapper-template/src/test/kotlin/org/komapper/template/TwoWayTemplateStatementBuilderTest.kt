@@ -2,6 +2,7 @@ package org.komapper.template
 
 import org.junit.jupiter.api.Nested
 import org.komapper.core.BuilderDialect
+import org.komapper.core.DataOperator
 import org.komapper.core.DryRunDataOperator
 import org.komapper.core.DryRunDialect
 import org.komapper.core.TemplateBuiltinExtensions
@@ -9,6 +10,7 @@ import org.komapper.core.Value
 import org.komapper.core.template.expression.NoCacheExprNodeFactory
 import org.komapper.core.template.sql.NoCacheSqlNodeFactory
 import org.komapper.core.template.sql.SqlException
+import kotlin.reflect.KType
 import kotlin.reflect.typeOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -210,6 +212,31 @@ class TwoWayTemplateStatementBuilderTest {
             assertFailsWith<IllegalArgumentException> {
                 statementBuilder.build(template, mapOf("name" to Value("x' or '1'='1", typeOf<String>())), extensions)
             }
+        }
+
+        @Test
+        fun formattedByRuntimeType_whenDeclaredAsAny() {
+            val types = mutableListOf<KType>()
+            val dataOperator = object : DataOperator by DryRunDataOperator {
+                override fun <T : Any> formatValueToLiteral(value: T?, type: KType): String {
+                    types.add(type)
+                    return DryRunDataOperator.formatValueToLiteral(value, type)
+                }
+            }
+            val builder = TwoWayTemplateStatementBuilder(
+                dialect = BuilderDialect(DryRunDialect, dataOperator),
+                sqlNodeFactory = NoCacheSqlNodeFactory(),
+                exprEvaluator = DefaultExprEvaluator(NoCacheExprNodeFactory(), DefaultExprEnvironment()),
+            )
+            val template = "select /*^a*/'', /*^b*/0, /*^c*/''"
+            val valueMap = mapOf(
+                "a" to Value("aaa", typeOf<Any>()),
+                "b" to Value(1, typeOf<Any>()),
+                "c" to Value(null, typeOf<Any>()),
+            )
+            val statement = builder.build(template, valueMap, extensions)
+            assertEquals("select 'aaa', 1, null", statement.toSql())
+            assertEquals(listOf(typeOf<String>(), typeOf<Int>(), typeOf<Any>()), types)
         }
     }
 
