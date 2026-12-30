@@ -29,23 +29,25 @@ For more documentation, go to our site:
 
 ## Prerequisite
 
-- Kotlin 2.3.21 or later
+- Kotlin 2.4.0 or later
 - JRE 17 or later
-- Gradle 7.6.4 or later
+- Gradle 8.2 or later
 
 ## Supported Databases
 
 Komapper is tested with the following databases:
 
-| Database           | version | JDBC support | R2DBC support |
-|--------------------|---------|:------------:|:-------------:|
-| H2 Database        | 2.3.232 |      v       |       v       |
-| MariaDB            | 11.4.13 |      v       |       v       |
-| MySQL v5.x         | 5.7.44  |      v       |       v       |
-| MySQL v8.x         | 8.0.25  |      v       |       v       |
-| Oracle Database XE | 18.4.0  |      v       |       v       |
-| PostgreSQL         | 12.9    |      v       |       v       |
-| SQL Server         | 2019    |      v       |  (unstable)   |
+| Database             | version | JDBC support | R2DBC support |
+|----------------------|---------|:------------:|:-------------:|
+| H2 Database          | 2.6.260 |      v       |       v       |
+| MariaDB              | 11.4.13 |      v       |       v       |
+| MySQL v5.x           | 5.7.44  |      v       |       v       |
+| MySQL v8.x           | 8.0.25  |      v       |       v       |
+| Oracle Database Free | 23.26.1 |      v       |       v       |
+| PostgreSQL           | 12.20   |      v       |       v       |
+| SQL Server           | 2019    |      v       |  (unstable)   |
+
+The H2 Database version above is for JDBC. R2DBC is tested with the version that r2dbc-h2 depends on, 2.4.240.
 
 Supported connectivity types:
 
@@ -58,8 +60,8 @@ Add the following code to the Gradle build script (gradle.build.kts).
 
 ```kotlin
 plugins {
-    kotlin("jvm") version "2.4.20"
-    id("com.google.devtools.ksp") version "2.3.11"
+    kotlin("jvm") version "2.5.0"
+    id("com.google.devtools.ksp") version "2.3.15"
 }
 
 val komapperVersion = "7.0.0"
@@ -174,10 +176,11 @@ See [DESIGN_DOC](DESIGN_DOC.md) for the design policy of this project.
 | 2.1.21-2.0.2           | 5.x              | Yes           | 11              | 7.6.4              |
 | 2.2.20-2.0.3           | 5.x              | Yes           | 11              | 7.6.4              |
 | 2.3.0                  | 5.x - 6.1.0      | Yes           | 11              | 8.2                |
-| 2.3.21                 | 7.0.0 or later   | Yes           | 17              | 8.2                |
+| 2.3.21                 | 7.0.0            | Yes           | 17              | 8.2                |
 | 2.4.0                  | 7.0.0 or later   | Yes           | 17              | 8.2                |
+| 2.5.0                  | 7.0.0 or later   | Yes           | 17              | 8.2                |
 
-For Kotlin 2.3.0 and later, KSP is versioned independently of Kotlin (standalone KSP). These rows were verified with KSP 2.3.9.
+For Kotlin 2.3.0 and later, KSP is versioned independently of Kotlin (standalone KSP). The rows up to Kotlin 2.4.0 were verified with KSP 2.3.9, and the Kotlin 2.5.0 row with KSP 2.3.15.
 
 Compatibility testing is performed in the [komapper/compatibility-test](https://github.com/komapper/compatibility-test/) repository.
 
