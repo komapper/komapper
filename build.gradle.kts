@@ -23,9 +23,10 @@ val exampleProjects = subprojects.filter {
 val integrationTestProjects = subprojects.filter {
     it.name.startsWith("integration-test")
 }
-val javaProjects = subprojects.filter {
-    it.name.startsWith("komapper-quarkus") || it.name == "komapper-codegen"
-} + gradlePluginProject
+val quarkusProjects = subprojects.filter {
+    it.name.startsWith("komapper-quarkus")
+}
+val javaProjects = quarkusProjects + project("komapper-codegen") + gradlePluginProject
 val kotlinProjects = subprojects - platformProject - javaProjects.toSet()
 
 val isReleaseVersion = !version.toString().endsWith("SNAPSHOT")
@@ -61,14 +62,15 @@ configure(libraryProjects + gradlePluginProject + exampleProjects + integrationT
         testImplementation(rootProject.libs.kotlin.test)
     }
 
+    // Quarkus 4 requires Java 21
+    val jvmTargetVersion = if (project in quarkusProjects) 21 else 17
+
     java {
         toolchain {
-            languageVersion.set(JavaLanguageVersion.of(17))
+            languageVersion.set(JavaLanguageVersion.of(jvmTargetVersion))
             vendor.set(JvmVendorSpec.ADOPTIUM)
         }
     }
-
-    val jvmTargetVersion = 17
 
     // Context parameters require Kotlin language version 2.4
     val usesContextParameters = project.name.contains("tx-context") || project.name.startsWith("integration-test")

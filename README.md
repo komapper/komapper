@@ -24,7 +24,7 @@ For more documentation, go to our site:
 
 ### Experimental
 
-- Quarkus integration
+- Quarkus integration (requires Quarkus 4 and JRE 21 or later)
 - Transaction management using context receivers
 
 ## Prerequisite
