@@ -39,9 +39,10 @@ class StatementBuffer {
     }
 
     fun cutBack(length: Int): StatementBuffer {
-        val last = parts.removeLast()
+        val last = parts.last()
         if (last is StatementPart.Value || last.length < length) error("Cannot cutBack.")
         val newLast = last.dropLast(length)
+        parts.removeLast()
         if (newLast.isNotEmpty()) parts.add(StatementPart.Text(newLast))
         return this
     }
@@ -50,7 +51,7 @@ class StatementBuffer {
         if (parts.isEmpty()) {
             return Statement.EMPTY
         }
-        return Statement(parts)
+        return Statement(parts.toList())
     }
 
     override fun toString(): String {
