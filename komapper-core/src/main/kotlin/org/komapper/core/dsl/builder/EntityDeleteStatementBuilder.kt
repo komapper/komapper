@@ -57,7 +57,9 @@ class DefaultEntityDeleteStatementBuilder<ENTITY : Any, ID : Any, META : EntityM
         val identityProperties = target.idProperties()
         val versionProperty = target.versionProperty()
         val versionRequired = versionProperty != null && !context.options.disableOptimisticLock
-        val criteria = context.getWhereCriteria()
+        val criteria = context.getWhereCriteria().let {
+            if (identityProperties.isNotEmpty() || versionRequired) it.groupIfContainsOr() else it
+        }
         return with(support) {
             if (criteria.isNotEmpty() || identityProperties.isNotEmpty() || versionRequired) {
                 buf.append("where ")

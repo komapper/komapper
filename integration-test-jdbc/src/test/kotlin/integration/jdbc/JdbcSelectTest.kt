@@ -290,6 +290,78 @@ class JdbcSelectTest(private val db: JdbcDatabase) {
     }
 
     @Test
+    fun defaultWhere_or_select() {
+        val a = Meta.address.define { a ->
+            where {
+                a.addressId eq 1
+                or { a.addressId eq 2 }
+            }
+        }
+        val list = db.runQuery { QueryDsl.from(a).where { a.addressId eq 2 } }
+        assertEquals(listOf(2), list.map { it.addressId })
+    }
+
+    @Test
+    fun defaultWhere_queryOr_select() {
+        val a = Meta.address.define { a ->
+            where { a.addressId lessEq 5 }
+        }
+        val list = db.runQuery {
+            QueryDsl.from(a).where {
+                a.addressId eq 1
+                or { a.addressId eq 10 }
+            }
+        }
+        assertEquals(listOf(1), list.map { it.addressId })
+    }
+
+    @Test
+    fun defaultWhere_or_delete_single() {
+        val a = Meta.address
+        val address = db.runQuery { QueryDsl.from(a).where { a.addressId eq 15 }.first() }
+        val a2 = Meta.address.define { a2 ->
+            where {
+                a2.street eq "STREET 1"
+                or { a2.street eq "STREET 2" }
+            }
+        }
+        assertFailsWith<OptimisticLockException> {
+            db.runQuery { QueryDsl.delete(a2).single(address) }
+        }
+        val count = db.runQuery { QueryDsl.from(a).where { a.addressId inList listOf(1, 2) } }.size
+        assertEquals(2, count)
+    }
+
+    @Test
+    fun defaultWhere_or_update_single() {
+        val a = Meta.address
+        val address = db.runQuery { QueryDsl.from(a).where { a.addressId eq 15 }.first() }
+        val a2 = Meta.address.define { a2 ->
+            where {
+                a2.street eq "STREET 1"
+                or { a2.street eq "STREET 2" }
+            }
+        }
+        assertFailsWith<OptimisticLockException> {
+            db.runQuery { QueryDsl.update(a2).single(address.copy(street = "changed")) }.run { }
+        }
+        val count = db.runQuery { QueryDsl.from(a).where { a.street eq "changed" } }.size
+        assertEquals(0, count)
+    }
+
+    @Test
+    fun defaultWhere_or_delete_where() {
+        val a = Meta.address.define { a ->
+            where {
+                a.addressId eq 14
+                or { a.addressId eq 15 }
+            }
+        }
+        val count = db.runQuery { QueryDsl.delete(a).where { a.addressId eq 15 } }
+        assertEquals(1, count)
+    }
+
+    @Test
     fun embedded() {
         val r = Meta.robot
         val list: List<Robot> = db.runQuery {

@@ -23,4 +23,8 @@ data class RelationDeleteContext<ENTITY : Any, ID : Any, META : EntityMetamodel<
     override fun getCompositeWhere(): WhereDeclaration {
         return target.where + where
     }
+
+    override fun getWhereDeclarations(): List<WhereDeclaration> {
+        return listOf(target.where, where)
+    }
 }

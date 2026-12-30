@@ -54,4 +54,8 @@ data class SelectContext<ENTITY : Any, ID : Any, META : EntityMetamodel<ENTITY, 
         val where = joins.map { it.where }.reduceOrNull { acc, w -> acc + w } ?: {}
         return target.where + where + this.where
     }
+
+    override fun getWhereDeclarations(): List<WhereDeclaration> {
+        return listOf(target.where) + joins.map { it.where } + listOf(this.where)
+    }
 }
