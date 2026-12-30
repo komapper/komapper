@@ -92,7 +92,7 @@ fun literal(value: OffsetDateTime?): ColumnExpression<OffsetDateTime, OffsetDate
 /**
  * Builds a [String] literal.
  * @param value the value of the literal.
- * @exception IllegalArgumentException if the value contains an unescaped single quote or a backslash.
+ * @exception IllegalArgumentException if the value contains an unescaped single quote.
  */
 fun literal(value: String?): ColumnExpression<String, String> {
     if (value != null) {
@@ -112,16 +112,12 @@ internal fun containsSingleQuote(value: String): Boolean {
  * @param value the value of the literal
  * @param expression the column expression defining the type mappings and conversion functions
  * @return a column expression that represents the literal value
- * @exception IllegalArgumentException if the converted value is a string that contains an unescaped single quote or a backslash.
  */
 fun <EXTERNAL : Any, INTERNAL : Any> literal(
     value: EXTERNAL?,
     expression: ColumnExpression<EXTERNAL, INTERNAL>,
 ): ColumnExpression<EXTERNAL, INTERNAL> {
     val internalValue = if (value == null) null else expression.unwrap(value)
-    if (internalValue is String) {
-        StringLiterals.check(internalValue)
-    }
     return NullableLiteralExpression(
         internalValue,
         exteriorType = expression.exteriorType,

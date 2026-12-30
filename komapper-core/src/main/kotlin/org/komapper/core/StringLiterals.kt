@@ -12,17 +12,17 @@ object StringLiterals {
      * Checks whether the value can be embedded in SQL as a string literal.
      *
      * A single quote is allowed only when it is already escaped as two consecutive single quotes (`''`).
-     * A backslash is not allowed, because some databases, such as MySQL and MariaDB with their default settings,
-     * treat it as an escape character inside string literals.
      *
      * @param value the value to check
-     * @exception IllegalArgumentException if the value contains an unescaped single quote or a backslash
+     * @param backslashEscapes whether the database treats a backslash as an escape character inside string literals,
+     * as MySQL and MariaDB do with their default settings. If `true`, a backslash is not allowed.
+     * @exception IllegalArgumentException if the value could end the literal early
      */
-    fun check(value: String) {
+    fun check(value: String, backslashEscapes: Boolean = false) {
         if (containsUnescapedSingleQuote(value)) {
             throw IllegalArgumentException("The value must not contain the single quote.")
         }
-        if (value.contains('\\')) {
+        if (backslashEscapes && value.contains('\\')) {
             throw IllegalArgumentException("The value must not contain the backslash.")
         }
     }
@@ -31,11 +31,13 @@ object StringLiterals {
      * Checks the value with [check] and encloses it in single quotes.
      *
      * @param value the value to quote
-     * @return the string literal
-     * @exception IllegalArgumentException if the value contains an unescaped single quote or a backslash
+     * @param backslashEscapes whether the database treats a backslash as an escape character inside string literals
+     * @return the string literal, or `null` keyword if the value is null
+     * @exception IllegalArgumentException if the value could end the literal early
      */
-    fun quote(value: String): String {
-        check(value)
+    fun quote(value: String?, backslashEscapes: Boolean = false): String {
+        if (value == null) return "null"
+        check(value, backslashEscapes)
         return "'$value'"
     }
 

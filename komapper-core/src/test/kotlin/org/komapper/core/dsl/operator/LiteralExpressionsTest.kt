@@ -31,13 +31,6 @@ class LiteralExpressionsTest {
     }
 
     @Test
-    fun literal_string_backslash_illegalArgumentException() {
-        assertFailsWith<IllegalArgumentException> {
-            literal("\\'' or 1=1 -- ")
-        }
-    }
-
-    @Test
     fun literal_string_escapedSingleQuote() {
         assertEquals(literal("it''s"), literal("it''s"))
     }

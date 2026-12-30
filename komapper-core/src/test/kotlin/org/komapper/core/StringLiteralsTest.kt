@@ -22,12 +22,22 @@ class StringLiteralsTest {
     @Test
     fun quote_backslash() {
         assertFailsWith<IllegalArgumentException> {
-            StringLiterals.quote("a\\")
+            StringLiterals.quote("a\\", backslashEscapes = true)
         }
         // On MySQL this would become '\'' or 1=1 -- ', which ends the literal after the first quote pair.
         assertFailsWith<IllegalArgumentException> {
-            StringLiterals.quote("\\'' or 1=1 -- ")
+            StringLiterals.quote("\\'' or 1=1 -- ", backslashEscapes = true)
         }
+    }
+
+    @Test
+    fun quote_backslash_notEscapeCharacter() {
+        assertEquals("'C:\\tmp'", StringLiterals.quote("C:\\tmp"))
+    }
+
+    @Test
+    fun quote_null() {
+        assertEquals("null", StringLiterals.quote(null))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package org.komapper.dialect.mariadb.r2dbc
 
+import org.komapper.core.StringLiterals
 import org.komapper.dialect.mariadb.MariaDbLiteral.toDoubleLiteral
 import org.komapper.r2dbc.AbstractR2dbcDataTypeProvider
 import org.komapper.r2dbc.R2dbcBigDecimalType
@@ -42,7 +43,7 @@ class MariaDbR2dbcDataTypeProvider(next: R2dbcDataTypeProvider) :
             R2dbcByteArrayType("varbinary(500)"),
             R2dbcBlobByteArrayType("blob"),
             R2dbcClobType("text"),
-            R2dbcClobStringType("text"),
+            R2dbcClobStringType("text") { StringLiterals.quote(it?.value, backslashEscapes = true) },
             R2dbcDoubleType("double precision") { toDoubleLiteral(it) },
             R2dbcFloatType("real"),
             R2dbcInstantAsTimestampType("timestamp(6)"),
@@ -53,7 +54,7 @@ class MariaDbR2dbcDataTypeProvider(next: R2dbcDataTypeProvider) :
             R2dbcLocalTimeType("time"),
             R2dbcLongType("bigint"),
             R2dbcShortType("smallint"),
-            R2dbcStringType("varchar(500)"),
+            R2dbcStringType("varchar(500)") { StringLiterals.quote(it, backslashEscapes = true) },
             R2dbcUByteType("smallint"),
             R2dbcUIntType("bigint"),
             R2dbcUShortType("integer"),

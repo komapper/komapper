@@ -289,7 +289,7 @@ class R2dbcClobType(override val name: String, toLiteral: (DataType.(Clob?) -> S
 }
 
 class R2dbcClobStringType(override val name: String, toLiteral: (DataType.(ClobString?) -> String)? = null) :
-    AbstractR2dbcDataType<ClobString>(typeOf<ClobString>(), JDBCType.CLOB, Clob::class.javaObjectType, toLiteral) {
+    AbstractR2dbcDataType<ClobString>(typeOf<ClobString>(), JDBCType.CLOB, Clob::class.javaObjectType, toLiteral ?: { StringLiterals.quote(it?.value) }) {
     override fun getValue(row: Row, index: Int): ClobString? {
         val text = row.get(index, String::class.java)
         return if (text == null) null else ClobString(text)
@@ -306,10 +306,6 @@ class R2dbcClobStringType(override val name: String, toLiteral: (DataType.(ClobS
 
     override fun doToString(value: ClobString): String {
         return value.value
-    }
-
-    override fun toLiteral(value: ClobString?): String {
-        return if (value == null) "null" else StringLiterals.quote(value.value)
     }
 }
 
@@ -529,7 +525,7 @@ class R2dbcShortType(override val name: String, toLiteral: (DataType.(Short?) ->
 }
 
 class R2dbcStringType(override val name: String, toLiteral: (DataType.(String?) -> String)? = null) :
-    AbstractR2dbcDataType<String>(typeOf<String>(), JDBCType.VARCHAR, toLiteral = toLiteral) {
+    AbstractR2dbcDataType<String>(typeOf<String>(), JDBCType.VARCHAR, toLiteral = toLiteral ?: { StringLiterals.quote(it) }) {
     override fun convertBeforeGetting(value: Any): String {
         return when (value) {
             is String -> value
@@ -539,13 +535,6 @@ class R2dbcStringType(override val name: String, toLiteral: (DataType.(String?) 
 
     override fun doToString(value: String): String {
         return "'$value'"
-    }
-
-    override fun toLiteral(value: String?): String {
-        if (value != null) {
-            StringLiterals.check(value)
-        }
-        return super.toLiteral(value)
     }
 }
 
