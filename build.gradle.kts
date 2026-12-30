@@ -119,7 +119,14 @@ configure(kotlinProjects) {
 configure(javaProjects) {
     spotless {
         java {
-            googleJavaFormat(rootProject.libs.google.java.format.get().version)
+            // Spotless on JDK 17 supports google-java-format only up to 1.28.0
+            googleJavaFormat(
+                if (JavaVersion.current() >= JavaVersion.VERSION_21) {
+                    rootProject.libs.google.java.format.get().version
+                } else {
+                    "1.28.0"
+                }
+            )
         }
         kotlin {
             ktlint(rootProject.libs.ktlint.get().version)
