@@ -13,13 +13,15 @@ interface QueryOptions : ExecutionOptionsProvider {
 
     /**
      * Whether to suppress SQL logging.
+     * When this is `false`, the value in the database configuration is used.
      */
     val suppressLogging: Boolean
 
     override fun getExecutionOptions(): ExecutionOptions {
         return ExecutionOptions(
             queryTimeoutSeconds = queryTimeoutSeconds,
-            suppressLogging = suppressLogging,
+            // false must not override the database configuration, because it is also the default value
+            suppressLogging = if (suppressLogging) true else null,
         )
     }
 }
