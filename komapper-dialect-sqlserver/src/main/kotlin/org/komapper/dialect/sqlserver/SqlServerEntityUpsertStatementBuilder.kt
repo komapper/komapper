@@ -61,7 +61,9 @@ internal class SqlServerEntityUpsertStatementBuilder<ENTITY : Any, ID : Any, MET
                 buf.append(" and ")
                 for ((index, criterion) in criteria.withIndex()) {
                     criterion(index, criterion)
+                    buf.append(" and ")
                 }
+                buf.cutBack(5)
             }
             buf.append(" then update set ")
             for ((left, right) in assignments) {

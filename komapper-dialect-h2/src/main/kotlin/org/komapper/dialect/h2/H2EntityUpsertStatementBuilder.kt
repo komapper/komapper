@@ -68,7 +68,9 @@ internal class H2EntityUpsertStatementBuilder<ENTITY : Any, ID : Any, META : Ent
                 buf.append(" and ")
                 for ((index, criterion) in criteria.withIndex()) {
                     criterion(index, criterion)
+                    buf.append(" and ")
                 }
+                buf.cutBack(5)
             }
             buf.append(" then update set ")
             for ((left, right) in assignments) {
