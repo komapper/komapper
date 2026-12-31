@@ -121,6 +121,21 @@ class JdbcSelectAggregateTest(private val db: JdbcDatabase) {
     }
 
     @Test
+    fun having_countAsterisk() {
+        val e = Meta.employee
+        val list = db.runQuery {
+            QueryDsl.from(e)
+                .groupBy(e.departmentId)
+                .having {
+                    count() greaterEq 4L
+                }
+                .orderBy(e.departmentId)
+                .select(e.departmentId, count())
+        }
+        assertEquals(listOf(2 to 5L, 3 to 6L), list)
+    }
+
+    @Test
     fun `The aggregate function is in the select list and the having clause, but there is no groupBy clause`() {
         val e = Meta.employee
         val list = db.runQuery {

@@ -11,7 +11,7 @@ internal sealed class MathematicalFunction<T : Any, S : Any> : ColumnExpression<
         override val interiorType: KType = typeOf<BigDecimal>()
         override val columnName: String get() = throw UnsupportedOperationException()
         override val alwaysQuote: Boolean get() = throw UnsupportedOperationException()
-        override val masking: Boolean get() = throw UnsupportedOperationException()
+        override val masking: Boolean get() = false
         override val wrap: (BigDecimal) -> BigDecimal = { it }
         override val unwrap: (BigDecimal) -> BigDecimal = { it }
     }

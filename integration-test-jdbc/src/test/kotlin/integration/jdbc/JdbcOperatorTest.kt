@@ -206,6 +206,15 @@ class JdbcOperatorTest(private val db: JdbcDatabase) {
     }
 
     @Test
+    fun locateFunction_where() {
+        val a = Meta.address
+        val list = db.runQuery {
+            QueryDsl.from(a).where { locate("5", a.street) greater 0 }.orderBy(a.addressId).select(a.addressId)
+        }
+        assertEquals(listOf(5, 15), list)
+    }
+
+    @Test
     fun locateFunction_2parameters_when_1st_parameter_is_value() {
         val a = Meta.address
         val result = db.runQuery {
@@ -351,6 +360,15 @@ class JdbcOperatorTest(private val db: JdbcDatabase) {
             QueryDsl.from(a).selectNotNull(random()).first()
         }
         assertTrue(result < BigDecimal.ONE)
+    }
+
+    @Test
+    fun randomFunction_where() {
+        val a = Meta.address
+        val list = db.runQuery {
+            QueryDsl.from(a).where { random() less BigDecimal.ONE }
+        }
+        assertEquals(15, list.size)
     }
 
     @Test

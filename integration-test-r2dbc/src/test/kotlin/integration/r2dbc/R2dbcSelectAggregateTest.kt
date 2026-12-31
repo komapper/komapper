@@ -81,6 +81,21 @@ class R2dbcSelectAggregateTest(private val db: R2dbcDatabase) {
     }
 
     @Test
+    fun having_countAsterisk(info: TestInfo) = inTransaction(db, info) {
+        val e = Meta.employee
+        val list = db.runQuery {
+            QueryDsl.from(e)
+                .groupBy(e.departmentId)
+                .having {
+                    count() greaterEq 4L
+                }
+                .orderBy(e.departmentId)
+                .select(e.departmentId, count())
+        }
+        assertEquals(listOf(2 to 5L, 3 to 6L), list)
+    }
+
+    @Test
     fun having_empty_groupBy(info: TestInfo) = inTransaction(db, info) {
         val e = Meta.employee
         val list = db.runQuery {
