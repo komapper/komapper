@@ -23,7 +23,7 @@ internal sealed class StringFunction<T : Any, S : Any> : ColumnExpression<T, S> 
         override val unwrap: (Int) -> Int get() = { it }
         override val columnName: String get() = throw UnsupportedOperationException()
         override val alwaysQuote: Boolean get() = throw UnsupportedOperationException()
-        override val masking: Boolean get() = throw UnsupportedOperationException()
+        override val masking: Boolean get() = pattern.masking || string.masking
     }
 
     internal data class Lower<T : Any>(

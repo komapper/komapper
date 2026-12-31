@@ -22,7 +22,7 @@ sealed class AggregateFunction<T : Any, S : Any> : ScalarExpression<T, S>, Windo
         override val interiorType: KType = typeOf<Long>()
         override val columnName: String get() = throw UnsupportedOperationException()
         override val alwaysQuote: Boolean get() = throw UnsupportedOperationException()
-        override val masking: Boolean get() = throw UnsupportedOperationException()
+        override val masking: Boolean get() = false
         override val wrap: (Long) -> Long = { it }
         override val unwrap: (Long) -> Long = { it }
     }
