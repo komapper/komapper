@@ -138,9 +138,6 @@ No workflow labels pull requests, so add a label when creating one. GitHub's gen
 ### Releasing
 - Leave running the release workflow and publishing the release to the maintainer, unless asked to do them
 - Choose the version from the merged pull requests: raise the major version for a breaking change (`major`), the minor version for a new feature (`feature`), and otherwise the patch version
-- Preview the release notes before releasing, and add missing labels (replace `X.Y.Z` with the version to release and `W.W.W` with the previous one):
-  ```
-  gh api repos/komapper/komapper/releases/generate-notes -f tag_name=vX.Y.Z -f target_commitish=main -f previous_tag_name=vW.W.W --jq .body
-  ```
+- Preview the release notes with `./scripts/next-release.sh` before releasing, and add missing labels. The summary of the latest [Next Release](https://github.com/komapper/komapper/actions/workflows/next-release.yml) run shows the same notes as of the last push to `main` or release
 - Run the release workflow (`.github/workflows/release.yml`) with the version. It pushes the tag, creates a draft release with the generated notes, and publishes the artifacts to Maven Central
 - Review the draft release and publish it
