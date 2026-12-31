@@ -16,6 +16,7 @@ class ConfigTest {
         assertEquals(EnumStrategy.Name, config.enumStrategy)
         assertEquals(CamelToLowerSnakeCase, config.namingStrategy)
         assertEquals(false, config.alwaysQuote)
+        assertEquals(true, config.enableEntityStoreContext)
     }
 
     @Test
@@ -69,5 +70,12 @@ class ConfigTest {
         val options = mapOf("komapper.alwaysQuote" to "true")
         val config = Config.create(options)
         assertEquals(true, config.alwaysQuote)
+    }
+
+    @Test
+    fun enableEntityStoreContext() {
+        val options = mapOf("komapper.enableEntityStoreContext" to "false")
+        val config = Config.create(options)
+        assertEquals(false, config.enableEntityStoreContext)
     }
 }

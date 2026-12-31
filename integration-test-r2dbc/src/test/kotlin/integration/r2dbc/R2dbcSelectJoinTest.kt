@@ -5,13 +5,16 @@ import integration.core.Run
 import integration.core.address
 import integration.core.course
 import integration.core.department
+import integration.core.departments
 import integration.core.employee
+import integration.core.employees
 import integration.core.manager
 import integration.core.person
 import integration.core.student
 import org.junit.jupiter.api.TestInfo
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
+import org.komapper.annotation.KomapperExperimentalAssociation
 import org.komapper.core.dsl.Meta
 import org.komapper.core.dsl.QueryDsl
 import org.komapper.r2dbc.R2dbcDatabase
@@ -92,6 +95,32 @@ class R2dbcSelectJoinTest(private val db: R2dbcDatabase) {
         }
         println(list)
         assertEquals(3, list.size)
+    }
+
+    @OptIn(KomapperExperimentalAssociation::class)
+    @Test
+    fun navigation_using_entityStore_as_context(info: TestInfo) = inTransaction(db, info) {
+        val d = Meta.department
+        val e = Meta.employee
+        val a = Meta.address
+        val store = db.runQuery {
+            QueryDsl.from(d)
+                .innerJoin(e) {
+                    d.departmentId eq e.departmentId
+                }.innerJoin(a) {
+                    e.addressId eq a.addressId
+                }.includeAll()
+        }
+        val expected = store.departments().flatMap { department ->
+            department.employees(store).map { Triple(department, it, it.address(store)) }
+        }
+        val actual = context(store) {
+            departments().flatMap { department ->
+                department.employees().map { Triple(department, it, it.address()) }
+            }
+        }
+        assertEquals(14, actual.size)
+        assertEquals(expected, actual)
     }
 
     @Test
