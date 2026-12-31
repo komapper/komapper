@@ -12,6 +12,9 @@ Komapper is an ORM library for server-side Kotlin.
 For more documentation, go to our site:  
 - https://www.komapper.org/docs/
 
+The documentation is maintained in the [komapper/komapper-docs](https://github.com/komapper/komapper-docs) repository.
+Please report documentation issues and send corrections there.
+
 ## Features
 
 ### Highlighted
