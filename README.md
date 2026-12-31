@@ -182,7 +182,7 @@ See [DESIGN_DOC](DESIGN_DOC.md) for the design policy of this project.
 
 For Kotlin 2.3.0 and later, KSP is versioned independently of Kotlin (standalone KSP). The rows up to Kotlin 2.4.0 were verified with KSP 2.3.9, and the Kotlin 2.5.0 row with KSP 2.3.15.
 
-Compatibility testing is performed in the [komapper/compatibility-test](https://github.com/komapper/compatibility-test/) repository.
+The [compatibility test](compatibility-test) checks every change with the minimum supported versions, and the main build uses the latest versions.
 
 ## Financial Contributors
 

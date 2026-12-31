@@ -115,11 +115,44 @@ jobs:
           name: r2dbc-${{ matrix.driver }}
           path: ./**/build/reports
 
+  # Uses the published artifacts with the minimum supported versions of Kotlin, KSP, and Java
+  compatibility-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      # The fixed snapshot version makes signing unnecessary, also when a release is built
+      - name: Publish to the local Maven repository
+        run: ./gradlew publishToMavenLocal -Pversion=0.0.0-SNAPSHOT
+
+      - name: Test
+        run: ./gradlew -p compatibility-test check
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compatibility-test
+          path: ./**/build/reports
+
   publish:
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [ build, test-jdbc, test-r2dbc ]
+    needs: [ build, test-jdbc, test-r2dbc, compatibility-test ]
 
     steps:
       - name: Set up JDK 25

@@ -1,5 +1,12 @@
 {
   "extends": [
     "github>komapper/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "The compatibility test uses the minimum supported versions. Raise them by hand.",
+      "matchFileNames": ["compatibility-test/**"],
+      "enabled": false
+    }
   ]
 }
