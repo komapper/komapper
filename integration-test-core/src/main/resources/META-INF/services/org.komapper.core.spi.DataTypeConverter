@@ -1,1 +1,3 @@
+integration.core.JsonAddressConverter
+integration.core.JsonProfileConverter
 integration.core.WrappedStringTypeConverter

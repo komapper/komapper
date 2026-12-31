@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {
@@ -7,6 +8,7 @@ dependencies {
     ksp(project(":komapper-processor"))
     api(project(":komapper-core"))
     api(libs.kotlinx.datetime)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.logback.classic)
     runtimeOnly(project(":komapper-slf4j"))
     runtimeOnly(project(":komapper-template"))

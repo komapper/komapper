@@ -45,6 +45,7 @@ public interface SqlServerSetting<DATABASE : Database> : Setting<DATABASE> {
             create table local_date_time_data(id int not null primary key, value datetime2);
             create table local_date_data(id int not null primary key, value date);
             create table local_time_data(id int not null primary key, value time);
+            create table json_data(id int not null primary key, address varchar(200), profile varchar(200));
             create table long_data(id int not null primary key, value bigint);
             create table offset_date_time_data(id int not null primary key, value datetimeoffset);
             create table short_data(id int not null primary key, value smallint);
