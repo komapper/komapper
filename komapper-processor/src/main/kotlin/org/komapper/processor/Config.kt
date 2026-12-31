@@ -52,7 +52,7 @@ internal data class Config(
             val metaObject = options.getOrDefault(META_OBJECT, Symbols.Meta)
             val alwaysQuote = options[ALWAYS_QUOTE]?.toBooleanStrict() ?: false
             val enableEntityMetamodelListing = options[ENABLE_ENTITY_METAMODEL_LISTING]?.toBooleanStrict() ?: false
-            val enableEntityStoreContext = options[ENABLE_ENTITY_STORE_CONTEXT]?.toBooleanStrict() ?: false
+            val enableEntityStoreContext = options[ENABLE_ENTITY_STORE_CONTEXT]?.toBooleanStrict() ?: true
             val enableEntityProjection = options[ENABLE_ENTITY_PROJECTION]?.toBooleanStrict() ?: false
             val templateExtensions = options.getOrDefault(TEMPLATE_EXTENSIONS, TemplateBuiltinExtensions::class.qualifiedName!!)
             return Config(

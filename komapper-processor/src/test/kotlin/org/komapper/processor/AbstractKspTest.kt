@@ -29,7 +29,7 @@ abstract class AbstractKspTest(private vararg val providers: SymbolProcessorProv
         val compilation = KotlinCompilation()
             .apply {
                 useKsp2()
-                languageVersion = "2.3"
+                languageVersion = "2.4"
                 apiVersion = "2.3"
                 workingDir = tempDir!!.toFile()
                 inheritClassPath = true

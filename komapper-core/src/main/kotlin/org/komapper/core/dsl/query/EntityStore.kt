@@ -11,7 +11,12 @@ import java.util.concurrent.ConcurrentMap
  * This also applies to Sets contained within the values of the Maps.
  */
 @ThreadSafe
-interface EntityStore {
+interface EntityStore : EntityStoreContext {
+    /**
+     * This store itself, which allows the store to be used as an [EntityStoreContext].
+     */
+    override val store: EntityStore get() = this
+
     /**
      * Whether the entity metamodel is contained in this store.
      *

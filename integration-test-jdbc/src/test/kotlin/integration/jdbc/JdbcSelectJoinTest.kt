@@ -1,6 +1,9 @@
 package integration.jdbc
 
+import integration.core.Address
 import integration.core.Dbms
+import integration.core.Department
+import integration.core.Employee
 import integration.core.Run
 import integration.core.address
 import integration.core.course
@@ -15,6 +18,7 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.komapper.core.dsl.Meta
 import org.komapper.core.dsl.QueryDsl
+import org.komapper.core.dsl.query.EntityStoreContext
 import org.komapper.core.dsl.query.asContext
 import org.komapper.jdbc.JdbcDatabase
 import kotlin.test.Test
@@ -392,6 +396,34 @@ class JdbcSelectJoinTest(private val db: JdbcDatabase) {
                 }
             }
         }
+    }
+
+    @Test
+    fun navigation_using_entityStore_as_context() {
+        val d = Meta.department
+        val e = Meta.employee
+        val a = Meta.address
+        val store = db.runQuery {
+            QueryDsl.from(d)
+                .innerJoin(e) {
+                    d.departmentId eq e.departmentId
+                }.innerJoin(a) {
+                    e.addressId eq a.addressId
+                }.includeAll()
+        }
+        val expected = store.departments().flatMap { department ->
+            department.employees(store).map { Triple(department, it, it.address(store)) }
+        }
+        val actual = context(store) {
+            departments().flatMap { department -> collectEmployees(department) }
+        }
+        assertEquals(14, actual.size)
+        assertEquals(expected, actual)
+    }
+
+    context(_: EntityStoreContext)
+    private fun collectEmployees(department: Department): List<Triple<Department, Employee, Address?>> {
+        return department.employees().map { Triple(department, it, it.address()) }
     }
 
     @Test
