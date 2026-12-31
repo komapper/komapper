@@ -21,8 +21,8 @@ import integration.core.FloatData
 import integration.core.InstantData
 import integration.core.IntData
 import integration.core.JsonAddress
-import integration.core.JsonData
 import integration.core.JsonProfile
+import integration.core.JsonStringData
 import integration.core.LocalDateData
 import integration.core.LocalDateTimeData
 import integration.core.LocalTimeData
@@ -67,7 +67,7 @@ import integration.core.enumclass.Mood
 import integration.core.floatData
 import integration.core.instantData
 import integration.core.intData
-import integration.core.jsonData
+import integration.core.jsonStringData
 import integration.core.localDateData
 import integration.core.localDateTimeData
 import integration.core.localTimeData
@@ -1328,11 +1328,11 @@ class JdbcDataTypeTest(val db: JdbcDatabase) {
     }
 
     @Test
-    fun json() {
-        val m = Meta.jsonData
+    fun jsonString() {
+        val m = Meta.jsonStringData
         val address = JsonAddress("Tokyo", "1-2-3 \"A\"")
-        val data = JsonData(1, address, JsonProfile("ABC", listOf("x", "y")))
-        val data2 = JsonData(2, JsonAddress("Osaka", "4-5-6"), null)
+        val data = JsonStringData(1, address, JsonProfile("ABC", listOf("x", "y")))
+        val data2 = JsonStringData(2, JsonAddress("Osaka", "4-5-6"), null)
         db.runQuery { QueryDsl.insert(m).multiple(data, data2) }
         val list = db.runQuery { QueryDsl.from(m).orderBy(m.id) }
         assertEquals(listOf(data, data2), list)

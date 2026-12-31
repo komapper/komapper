@@ -350,8 +350,8 @@ public data class WrappedStringData(
 public data class WrappedString(val value: String)
 
 @KomapperEntity
-@KomapperTable("json_data")
-public data class JsonData(
+@KomapperTable("json_string_data")
+public data class JsonStringData(
     @KomapperId val id: Int,
     val address: JsonAddress,
     val profile: JsonProfile?,

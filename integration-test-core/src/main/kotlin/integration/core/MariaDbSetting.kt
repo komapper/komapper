@@ -45,7 +45,7 @@ public interface MariaDbSetting<DATABASE : Database> : Setting<DATABASE> {
             create table if not exists local_date_time_data(id integer not null primary key, value datetime);
             create table if not exists local_date_data(id integer not null primary key, value date);
             create table if not exists local_time_data(id integer not null primary key, value time);
-            create table if not exists json_data(id integer not null primary key, address varchar(200), profile varchar(200));
+            create table if not exists json_string_data(id integer not null primary key, address varchar(200), profile varchar(200));
             create table if not exists long_data(id integer not null primary key, value bigint);
             create table if not exists offset_date_time_data(id integer not null primary key, value timestamp);
             create table if not exists short_data(id integer not null primary key, value smallint);

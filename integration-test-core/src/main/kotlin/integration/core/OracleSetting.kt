@@ -45,7 +45,7 @@ public interface OracleSetting<DATABASE : Database> : Setting<DATABASE> {
             create table local_date_time_data(id integer not null primary key, "value" date);
             create table local_date_data(id integer not null primary key, "value" date);
             create table local_time_data(id integer not null primary key, "value" timestamp);
-            create table json_data(id integer not null primary key, address varchar2(200), profile varchar2(200));
+            create table json_string_data(id integer not null primary key, address varchar2(200), profile varchar2(200));
             create table long_data(id integer not null primary key, "value" integer);
             create table offset_date_time_data(id integer not null primary key, "value" timestamp with time zone);
             create table period_data(id integer not null primary key, "value" interval year to month);
