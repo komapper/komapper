@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation issue
+    url: https://github.com/komapper/komapper-docs/issues/new
+    about: Report errors or suggest improvements for the documentation in the komapper-docs repository.
