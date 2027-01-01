@@ -66,6 +66,7 @@ The project follows a modular architecture with clear separation of concerns:
    - `integration-test-core`: Shared test entities and utilities
    - `integration-test-jdbc`: JDBC integration tests
    - `integration-test-r2dbc`: R2DBC integration tests
+   - `minimum-kotlin-test`: separate build that checks the minimum supported Kotlin and KSP versions (see its README.md)
 
 ### Key Design Principles
 - **Compile-time Safety**: Uses KSP for code generation to avoid runtime reflection

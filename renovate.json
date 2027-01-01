@@ -1,5 +1,12 @@
 {
   "extends": [
     "github>komapper/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "The minimum Kotlin test uses the minimum supported versions. Raise them by hand.",
+      "matchFileNames": ["minimum-kotlin-test/**"],
+      "enabled": false
+    }
   ]
 }
