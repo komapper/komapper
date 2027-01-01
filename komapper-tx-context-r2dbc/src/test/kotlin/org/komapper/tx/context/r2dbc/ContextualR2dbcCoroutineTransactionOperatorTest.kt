@@ -1,6 +1,7 @@
 package org.komapper.tx.context.r2dbc
 
 import io.r2dbc.spi.ConnectionFactories
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.komapper.core.dsl.Meta
 import org.komapper.core.dsl.QueryDsl
@@ -328,6 +329,17 @@ internal class ContextualR2dbcCoroutineTransactionOperatorTest {
             val address2 = db.runQuery { QueryDsl.from(a).where { a.addressId eq 2 }.single() }
             assertEquals("TOKYO", address1.street)
             assertEquals("STREET 2", address2.street)
+        }
+    }
+
+    @Test
+    fun flowQuery() = runBlocking {
+        val a = Meta.address
+        db.withTransaction {
+            db.runQuery { QueryDsl.insert(a).single(Address(16, "STREET 16", 1)) }
+            val streets = db.flowQuery { QueryDsl.from(a).where { a.addressId eq 16 } }.toList().map { it.street }
+            assertEquals(listOf("STREET 16"), streets)
+            implicit().transactionOperator.setRollbackOnly()
         }
     }
 

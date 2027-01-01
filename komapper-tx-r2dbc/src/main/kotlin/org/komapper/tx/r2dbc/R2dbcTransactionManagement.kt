@@ -2,11 +2,13 @@ package org.komapper.tx.r2dbc
 
 import io.r2dbc.spi.Connection
 import io.r2dbc.spi.ConnectionFactory
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.reactive.asFlow
+import kotlinx.coroutines.withContext
 import org.komapper.core.LoggerFacade
 import org.komapper.core.ThreadSafe
 import org.komapper.tx.core.EmptyTransactionProperty
@@ -91,19 +93,22 @@ private class R2dbcTransactionManagementImpl(
     override suspend fun commit(tx: R2dbcTransaction?) {
         if (tx == null) error("A transaction hasn't yet begun.")
         val connection = tx.connection
-        connection.commitTransaction().asFlow()
-            .onCompletion { cause ->
-                release(tx)
-                if (cause == null) {
-                    loggerFacade.commit(tx.toString())
-                } else {
-                    runCatching {
-                        loggerFacade.commitFailed(tx.toString(), cause)
-                    }.onFailure {
-                        cause.addSuppressed(it)
+        // Once started, the commit must finish so that its result is known and the connection is released.
+        withContext(NonCancellable) {
+            connection.commitTransaction().asFlow()
+                .onCompletion { cause ->
+                    release(tx)
+                    if (cause == null) {
+                        loggerFacade.commit(tx.toString())
+                    } else {
+                        runCatching {
+                            loggerFacade.commitFailed(tx.toString(), cause)
+                        }.onFailure {
+                            cause.addSuppressed(it)
+                        }
                     }
-                }
-            }.collect()
+                }.collect()
+        }
     }
 
     override suspend fun suspend(tx: R2dbcTransaction?) {
@@ -126,25 +131,31 @@ private class R2dbcTransactionManagementImpl(
      */
     private suspend fun rollbackInternal(tx: R2dbcTransaction) {
         val connection = tx.connection
-        connection.rollbackTransaction().asFlow()
-            .onCompletion { cause ->
-                release(tx)
-                runCatching {
-                    if (cause == null) {
-                        loggerFacade.rollback(tx.toString())
-                    } else {
-                        loggerFacade.rollbackFailed(tx.toString(), cause)
+        // The rollback is often caused by cancellation, but it must still reach the database.
+        withContext(NonCancellable) {
+            connection.rollbackTransaction().asFlow()
+                .onCompletion { cause ->
+                    release(tx)
+                    runCatching {
+                        if (cause == null) {
+                            loggerFacade.rollback(tx.toString())
+                        } else {
+                            loggerFacade.rollbackFailed(tx.toString(), cause)
+                        }
                     }
-                }
-            }.collect()
+                }.collect()
+        }
     }
 
     /**
      * This function must not throw any exceptions.
      */
     private suspend fun release(tx: R2dbcTransaction) {
-        runCatching {
-            tx.connection.dispose()
+        // The connection must be released even if the coroutine is cancelled. Otherwise, it is never returned to the pool.
+        withContext(NonCancellable) {
+            runCatching {
+                tx.connection.dispose()
+            }
         }
     }
 }

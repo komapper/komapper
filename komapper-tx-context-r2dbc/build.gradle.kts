@@ -9,6 +9,7 @@ dependencies {
     testImplementation(project(":komapper-slf4j"))
     testRuntimeOnly(libs.logback.classic)
     testImplementation(project(":komapper-dialect-h2-r2dbc"))
+    testImplementation(libs.r2dbc.pool)
     kspTest(project(":komapper-processor"))
 }
 

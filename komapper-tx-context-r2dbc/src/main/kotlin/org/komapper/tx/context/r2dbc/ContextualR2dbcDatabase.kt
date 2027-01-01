@@ -106,7 +106,39 @@ internal class ContextualR2dbcDatabaseImpl(
     @Suppress("UNCHECKED_CAST")
     context(r2dbcContext: R2dbcContext)
     override suspend fun <T> runQuery(query: Query<T>): T {
-        val runtimeConfig = object : R2dbcDatabaseConfig by config {
+        val runtimeConfig = createRuntimeConfig()
+        val runner = query.accept(R2dbcQueryVisitor) as R2dbcRunner<T>
+        runner.check(runtimeConfig)
+        return runner.run(runtimeConfig)
+    }
+
+    context(r2dbcContext: R2dbcContext)
+    override suspend fun <T> runQuery(block: QueryScope.() -> Query<T>): T {
+        val query = block(QueryScope)
+        return runQuery(query)
+    }
+
+    context(r2dbcContext: R2dbcContext)
+    override fun <T> flowQuery(query: FlowQuery<T>): Flow<T> {
+        @Suppress("UNCHECKED_CAST")
+        val builder = query.accept(R2dbcFlowQueryVisitor) as R2dbcFlowBuilder<T>
+        val runtimeConfig = createRuntimeConfig()
+        builder.check(runtimeConfig)
+        return builder.build(runtimeConfig)
+    }
+
+    context(r2dbcContext: R2dbcContext)
+    override fun <T> flowQuery(block: QueryScope.() -> FlowQuery<T>): Flow<T> {
+        val query = block(QueryScope)
+        return flowQuery(query)
+    }
+
+    /**
+     * Creates a config whose session uses the connection of the transaction in the [r2dbcContext].
+     */
+    context(r2dbcContext: R2dbcContext)
+    private fun createRuntimeConfig(): R2dbcDatabaseConfig {
+        return object : R2dbcDatabaseConfig by config {
             override val session: R2dbcSession = object : R2dbcSession {
                 override val connectionFactory: ConnectionFactory
                     get() = config.session.connectionFactory
@@ -126,30 +158,6 @@ internal class ContextualR2dbcDatabaseImpl(
                 }
             }
         }
-
-        val runner = query.accept(R2dbcQueryVisitor) as R2dbcRunner<T>
-        runner.check(runtimeConfig)
-        return runner.run(runtimeConfig)
-    }
-
-    context(r2dbcContext: R2dbcContext)
-    override suspend fun <T> runQuery(block: QueryScope.() -> Query<T>): T {
-        val query = block(QueryScope)
-        return runQuery(query)
-    }
-
-    context(r2dbcContext: R2dbcContext)
-    override fun <T> flowQuery(query: FlowQuery<T>): Flow<T> {
-        @Suppress("UNCHECKED_CAST")
-        val builder = query.accept(R2dbcFlowQueryVisitor) as R2dbcFlowBuilder<T>
-        builder.check(config)
-        return builder.build(config)
-    }
-
-    context(r2dbcContext: R2dbcContext)
-    override fun <T> flowQuery(block: QueryScope.() -> FlowQuery<T>): Flow<T> {
-        val query = block(QueryScope)
-        return flowQuery(query)
     }
 
     override suspend fun <R> withTransaction(
