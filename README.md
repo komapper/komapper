@@ -178,7 +178,7 @@ See [DESIGN_DOC](DESIGN_DOC.md) for the design policy of this project.
 | 2.3.0                  | 5.x - 6.1.0      | Yes           | 11              | 8.2                |
 | 2.3.21                 | 7.0.0            | Yes           | 17              | 8.2                |
 | 2.4.0                  | 7.0.0 or later   | Yes           | 17              | 8.2                |
-| 2.5.0                  | 7.0.0 or later   | Yes           | 17              | 8.2                |
+| 2.5.0                  | 7.0.0 or later   | Yes           | 17              | 8.14.4             |
 
 For Kotlin 2.3.0 and later, KSP is versioned independently of Kotlin (standalone KSP). The rows up to Kotlin 2.4.0 were verified with KSP 2.3.9, and the Kotlin 2.5.0 row with KSP 2.3.15.
 
