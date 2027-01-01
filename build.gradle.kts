@@ -40,6 +40,13 @@ allprojects {
         maven(url = "https://oss.sonatype.org/content/repositories/snapshots/")
     }
 
+    // The Kotlin Gradle plugin uses Bouncy Castle only to check the signing setup before publishing.
+    // Raise its version, because the default one has known vulnerabilities.
+    configurations.matching { it.name == "kotlinBouncyCastleConfiguration" }.configureEach {
+        dependencyConstraints.addLater(rootProject.libs.bouncycastle.bcpg.map { project.dependencies.constraints.create(it) })
+        dependencyConstraints.addLater(rootProject.libs.bouncycastle.bcpkix.map { project.dependencies.constraints.create(it) })
+    }
+
     spotless {
         lineEndings = com.diffplug.spotless.LineEnding.UNIX
         kotlinGradle {
