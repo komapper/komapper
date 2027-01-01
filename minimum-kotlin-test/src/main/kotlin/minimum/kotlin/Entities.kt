@@ -1,4 +1,4 @@
-package compatibility.test
+package minimum.kotlin
 
 import org.komapper.annotation.KomapperAggregateRoot
 import org.komapper.annotation.KomapperCreatedAt

@@ -5,4 +5,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "compatibility-test"
+rootProject.name = "minimum-kotlin-test"

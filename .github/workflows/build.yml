@@ -116,7 +116,7 @@ jobs:
           path: ./**/build/reports
 
   # Uses the published artifacts with the minimum supported versions of Kotlin, KSP, and Java
-  compatibility-test:
+  minimum-kotlin-test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -139,20 +139,20 @@ jobs:
         run: ./gradlew publishToMavenLocal -Pversion=0.0.0-SNAPSHOT
 
       - name: Test
-        run: ./gradlew -p compatibility-test check
+        run: ./gradlew -p minimum-kotlin-test check
 
       - name: Upload reports
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: compatibility-test
+          name: minimum-kotlin-test
           path: ./**/build/reports
 
   publish:
     if: github.event_name == 'push' || inputs.publish
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [ build, test-jdbc, test-r2dbc, compatibility-test ]
+    needs: [ build, test-jdbc, test-r2dbc, minimum-kotlin-test ]
 
     steps:
       - name: Set up JDK 25

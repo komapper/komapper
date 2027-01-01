@@ -4,8 +4,8 @@
   ],
   "packageRules": [
     {
-      "description": "The compatibility test uses the minimum supported versions. Raise them by hand.",
-      "matchFileNames": ["compatibility-test/**"],
+      "description": "The minimum Kotlin test uses the minimum supported versions. Raise them by hand.",
+      "matchFileNames": ["minimum-kotlin-test/**"],
       "enabled": false
     }
   ]

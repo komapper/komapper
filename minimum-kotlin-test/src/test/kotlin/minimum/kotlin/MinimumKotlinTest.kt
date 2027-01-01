@@ -1,4 +1,4 @@
-package compatibility.test
+package minimum.kotlin
 
 import org.komapper.core.dsl.Meta
 import org.komapper.core.dsl.QueryDsl
@@ -6,7 +6,7 @@ import org.komapper.jdbc.JdbcDatabase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class CompatibilityTest {
+class MinimumKotlinTest {
     @Test
     fun test() {
         val db = JdbcDatabase("jdbc:h2:mem:example;DB_CLOSE_DELAY=-1")

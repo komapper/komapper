@@ -1,4 +1,4 @@
-# Compatibility Test
+# Minimum Kotlin Test
 
 Checks that the code of this repository works with the minimum supported versions of Kotlin, KSP, and Java. The main
 build covers the latest versions.
@@ -8,7 +8,7 @@ commands in the root directory:
 
 ```bash
 ./gradlew publishToMavenLocal -Pversion=0.0.0-SNAPSHOT
-./gradlew -p compatibility-test check
+./gradlew -p minimum-kotlin-test check
 ```
 
 When you raise the minimum versions, change `build.gradle.kts` here, and the requirements and the compatibility matrix
