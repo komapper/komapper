@@ -5,6 +5,7 @@ kotlinx-coroutines = "1.11.0"
 springframework = "7.1.0"
 spring-boot = "4.2.0"
 quarkus = "4.0.2.1"
+bouncycastle = "1.87"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -89,6 +90,9 @@ testcontainers-mysql = { module = "org.testcontainers:testcontainers-mysql" }
 testcontainers-oracle = { module = "org.testcontainers:testcontainers-oracle-free" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql" }
 testcontainers-sqlserver = { module = "org.testcontainers:testcontainers-mssqlserver" }
+
+bouncycastle-bcpg = { module = "org.bouncycastle:bcpg-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 
 google-java-format = { module = "com.google.googlejavaformat:google-java-format", version = "1.30.0" }
 ktlint = { module = "com.pinterest.ktlint:ktlint-cli", version = "1.8.0" }
